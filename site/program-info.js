@@ -446,14 +446,16 @@ Hypertrophy and strength capacity weeks alternate, with interval and steady card
 Six weeks move through hypertrophy, strength capacity and strength, two weeks each, with top sets climbing toward 90%.` },
 
   "wolfkat": { level: "Beginner", rated: false,
-    tagline: "A stripped-down WOLFDOG built for functional strength: three lifting days, two cardio days.",
-    builtFor: "Built for newer lifters who want the WOLFDOG approach with fewer days and less volume. This program pairs a main barbell or dumbbell lift with kettlebell cleans, swings and snatches, carries and core work, plus two cardio days for fitness.",
+    tagline: "Strength, power, core and cardio in one balanced five-day week.",
+    builtFor: "Built for newer lifters who want all-around fitness rather than one narrow goal. Each week covers strength, muscle, explosive power, core stability, carries and conditioning, so no one quality falls behind.",
     primaryGoals: ["Muscle Gain", "Fat Loss", "Total Body Power"],
     sessionTimes: {"Week A": ["40–50", "55–65", "40–50", "45–55", "45–55"], "Week B": ["40–50", "55–65", "40–50", "45–55", "40–50"]},
     copy:
-`A five-day program with three lifting days (push/pull, legs/core and total body) and two cardio days. Each lifting day opens with a main lift (a bench press, split squat, deadlift or pull-up variation), then finishes with kettlebell cleans, swings or snatches.
+`A balanced five-day program that blends the main parts of functional fitness: strength, muscle, power, core and cardio.
 
-Hypertrophy and strength capacity weeks alternate across six weeks. Top sets build toward 80–85% of your max, and the cardio days mix hard intervals with 45 minutes of easy work.` }
+Three lifting days (push/pull, legs/core and total body) open with a main lift, then add kettlebell cleans, swings or snatches for power, plus carries and core work. Two cardio days pair hard intervals with 45 minutes of easy work.
+
+Hypertrophy and strength capacity weeks alternate across six weeks, with top sets building toward 80–85% of your max.` }
 };
 
 /* "What Does this Program Come With?" section, shown on every program page.
