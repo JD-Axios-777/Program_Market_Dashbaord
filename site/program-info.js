@@ -446,8 +446,8 @@ Hypertrophy and strength capacity weeks alternate, with interval and steady card
 Six weeks move through hypertrophy, strength capacity and strength, two weeks each, with top sets climbing toward 90%.` },
 
   "wolfkat": { level: "Beginner", rated: false,
-    tagline: "WOLFDOG's kettlebell counterpart: three lifting days, two cardio days, cleans, swings and snatches.",
-    builtFor: "Built for newer lifters who want WOLFDOG-style training on a lighter schedule. This program pairs barbell and dumbbell lifts with kettlebell power work, and adds two cardio days for fitness and fat loss.",
+    tagline: "A stripped-down WOLFDOG built for functional strength: three lifting days, two cardio days.",
+    builtFor: "Built for newer lifters who want the WOLFDOG approach with fewer days and less volume. This program pairs a main barbell or dumbbell lift with kettlebell cleans, swings and snatches, carries and core work, plus two cardio days for fitness.",
     primaryGoals: ["Muscle Gain", "Fat Loss", "Total Body Power"],
     sessionTimes: {"Week A": ["40–50", "55–65", "40–50", "45–55", "45–55"], "Week B": ["40–50", "55–65", "40–50", "45–55", "40–50"]},
     copy:
