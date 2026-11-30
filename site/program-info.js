@@ -443,7 +443,19 @@ Hypertrophy and strength capacity weeks alternate, with interval and steady card
     copy:
 `A six-day strength program cycling legs/core, push/pull and back/lats/traps twice a week. Back squat, bench and deadlift and their pause and stiff-legged variations are trained with high frequency.
 
-Six weeks move through hypertrophy, strength capacity and strength, two weeks each, with top sets climbing toward 90%.` }
+Six weeks move through hypertrophy, strength capacity and strength, two weeks each, with top sets climbing toward 90%.` },
+
+  "wolfkat": { level: "Beginner", rated: false,
+    tagline: "Strength, power, core and cardio in one balanced five-day week.",
+    builtFor: "Built for newer lifters who want all-around fitness rather than one narrow goal. Each week covers strength, muscle, explosive power, core stability, carries and conditioning, so no one quality falls behind.",
+    primaryGoals: ["Muscle Gain", "Fat Loss", "Total Body Power"],
+    sessionTimes: {"Week A": ["40–50", "55–65", "40–50", "45–55", "45–55"], "Week B": ["40–50", "55–65", "40–50", "45–55", "40–50"]},
+    copy:
+`A balanced five-day program that blends the main parts of functional fitness: strength, muscle, power, core and cardio.
+
+Three lifting days (push/pull, legs/core and total body) open with a main lift, then add kettlebell cleans, swings or snatches for power, plus carries and core work. Two cardio days pair hard intervals with 45 minutes of easy work.
+
+Hypertrophy and strength capacity weeks alternate across six weeks, with top sets building toward 80–85% of your max.` }
 };
 
 /* "What Does this Program Come With?" section, shown on every program page.
