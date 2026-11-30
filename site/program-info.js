@@ -443,7 +443,17 @@ Hypertrophy and strength capacity weeks alternate, with interval and steady card
     copy:
 `A six-day strength program cycling legs/core, push/pull and back/lats/traps twice a week. Back squat, bench and deadlift and their pause and stiff-legged variations are trained with high frequency.
 
-Six weeks move through hypertrophy, strength capacity and strength, two weeks each, with top sets climbing toward 90%.` }
+Six weeks move through hypertrophy, strength capacity and strength, two weeks each, with top sets climbing toward 90%.` },
+
+  "wolfkat": { level: "Beginner", rated: false,
+    tagline: "WOLFDOG's kettlebell counterpart: three lifting days, two cardio days, cleans, swings and snatches.",
+    builtFor: "Built for newer lifters who want WOLFDOG-style training on a lighter schedule. This program pairs barbell and dumbbell lifts with kettlebell power work, and adds two cardio days for fitness and fat loss.",
+    primaryGoals: ["Muscle Gain", "Fat Loss", "Total Body Power"],
+    sessionTimes: {"Week A": ["40–50", "55–65", "40–50", "45–55", "45–55"], "Week B": ["40–50", "55–65", "40–50", "45–55", "40–50"]},
+    copy:
+`A five-day program with three lifting days (push/pull, legs/core and total body) and two cardio days. Each lifting day opens with a main lift (a bench press, split squat, deadlift or pull-up variation), then finishes with kettlebell cleans, swings or snatches.
+
+Hypertrophy and strength capacity weeks alternate across six weeks. Top sets build toward 80–85% of your max, and the cardio days mix hard intervals with 45 minutes of easy work.` }
 };
 
 /* "What Does this Program Come With?" section, shown on every program page.
