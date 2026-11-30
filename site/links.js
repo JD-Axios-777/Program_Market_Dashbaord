@@ -45,7 +45,7 @@ window.PROGRAM_LINKS = {
   "warpig": "https://axios-remote-fitness-coaching.kit.com/products/warpig",
   "warpony": "https://axios-remote-fitness-coaching.kit.com/products/warpony",
   "wolfdog-phase-1": "https://axios-remote-fitness-coaching.kit.com/products/wolfdog-phase-1",
-  "wolfkat": ""
+  "wolfkat": "https://axios-remote-fitness-coaching.kit.com/products/wolfkat"
 };
 
 /* Free demo program: paste its link between the quotes. The "Not sure? Try a free demo program"
