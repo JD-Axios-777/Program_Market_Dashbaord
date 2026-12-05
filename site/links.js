@@ -10,6 +10,7 @@ window.PROGRAM_LINKS = {
   "bellator-phase-2": "https://axios-remote-fitness-coaching.kit.com/products/bellator-phase-2",
   "bludkrieg": "https://axios-remote-fitness-coaching.kit.com/products/bludkrieg",
   "boneyard": "https://axios-remote-fitness-coaching.kit.com/products/boneyard",
+  "brickyard": "https://axios-remote-fitness-coaching.kit.com/products/brickyard",
   "centurion-phase-1": "https://axios-remote-fitness-coaching.kit.com/products/centurion-phase-1",
   "centurion-phase-2": "https://axios-remote-fitness-coaching.kit.com/products/centurion-phase-2",
   "centurion-phase-3": "https://axios-remote-fitness-coaching.kit.com/products/centurion-phase-3",
