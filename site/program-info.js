@@ -93,6 +93,16 @@ Six weeks move through hypertrophy, strength capacity and strength, two weeks ea
 
 Hypertrophy and strength capacity weeks alternate, making this a great entry point to structured barbell training or a solid option when time is tight.` },
 
+  "brickyard": { level: "Intermediate", rated: false,
+    tagline: "Heavy barbell lifts, kettlebell power and two cardio days in one six-day week.",
+    builtFor: "Built for lifters with a training base who want to get stronger on the main barbell lifts while adding kettlebell power and better conditioning. This program trains the bench press, deadlift, incline bench and squat heavy, with swings, cleans and core work alongside.",
+    primaryGoals: ["Strength", "Aerobic Endurance", "Fat Loss"],
+    sessionTimes: {"All weeks": ["35–50", "40–55", "55–65", "40–55", "35–50", "45–55"]},
+    copy:
+`A six-day program: two push/pull days, two legs/core days and two cardio days. Each lifting day opens with a main barbell lift (bench press, deadlift, incline bench or back squat), then moves into single-leg and single-arm work, kettlebell swings, cleans and front-rack squats, plus core training.
+
+Six weeks move through strength capacity, strength and max strength, two weeks each, as the main lifts climb toward 75–77.5%. Cardio pairs aerobic power intervals with one long 45-minute steady session.` },
+
   "centurion-phase-1": { level: "Intermediate", rated: false,
     tagline: "The base of the Centurion System: squat, bench, deadlift and press, plus two cardio days.",
     builtFor: "Built for lifters who know the main barbell lifts and want a structured start to heavier strength work. This program builds strength on the squat, bench press, deadlift and standing press while two cardio days build your aerobic base.",
