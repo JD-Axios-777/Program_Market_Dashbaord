@@ -42,6 +42,7 @@ window.PROGRAM_LINKS = {
   "reaver-phase-2": "https://axios-remote-fitness-coaching.kit.com/products/reaver-phase-2",
   "ultima-phase-1": "https://axios-remote-fitness-coaching.kit.com/products/ultima-phase-1",
   "ultima-phase-2": "https://axios-remote-fitness-coaching.kit.com/products/ultima-phase-2",
+  "ultima-phase-3": "",
   "warhorse": "https://axios-remote-fitness-coaching.kit.com/products/warhorse",
   "warpig": "https://axios-remote-fitness-coaching.kit.com/products/warpig",
   "warpony": "https://axios-remote-fitness-coaching.kit.com/products/warpony",
