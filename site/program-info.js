@@ -415,6 +415,16 @@ Weeks 1–3 build hypertrophy and weeks 4–6 move to strength capacity with new
 
 Weeks 1–3 focus on hypertrophy and weeks 4–6 on strength capacity, building on Phase 1.` },
 
+  "ultima-phase-3": { level: "Intermediate", rated: false,
+    tagline: "Fewer exercises, heavier top sets, and longer cardio to close out Ultima.",
+    builtFor: "Built for lifters coming off Ultima Phase 2 or a similar machine-based split. This program cuts each day to three lifts so the main lift can go heavier, with more cardio volume each week.",
+    primaryGoals: ["Muscle Gain", "Strength", "Aerobic Endurance"],
+    sessionTimes: {"Week A": ["45–55", "45–55", "45–55", "50–60", "45–55", "45–55"], "Week B": ["40–50", "40–50", "55–65", "40–50", "40–50", "60–70"]},
+    copy:
+`Phase 3 of Ultima keeps the six-day body-part split (back/lats/biceps, chest/triceps/delts, legs/core, arms/shoulders) with two cardio days. Each lifting day drops to three exercises.
+
+Weeks 1–3 build hypertrophy with close-grip incline bench and tempo squats. Weeks 4–6 move to strength capacity with the flat bench and back squat, topping out at 85% on the squat. Cardio grows from 45 to 60 minutes on the easy day, and intervals get longer.` },
+
   "warhorse": { level: "Advanced", rated: false,
     tagline: "Heavy squats, deadlifts and weighted pull-ups, plus metabolic intervals and long cardio.",
     builtFor: "Built for experienced lifters who want to train heavy and stay well conditioned. This program pushes the squat, deadlift, bench and weighted pull-up, with metabolic intervals and long steady cardio.",
