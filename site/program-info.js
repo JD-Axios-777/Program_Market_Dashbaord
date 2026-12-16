@@ -852,5 +852,64 @@ Each session also adjusts to the day. If a set feels harder or easier than plann
       ["What equipment do I need?", "A barbell, squat rack, bench, dumbbells and pull-up bar. An incline bench, medicine ball and dip bars are used in some sessions. Any cardio machine works for the cardio days."],
       ["Can I buy one phase first?", "Yes. Each phase is sold on its own for $50. The full system is $120, and it is the better deal if you plan to keep going."]
     ]
+  },
+  { id: "ultima", name: "Ultima Training System",
+    weekTitle: "Six days. Four body-part days, two cardio days.",
+    short: "A machine-and-cable body-part split with two cardio days. Three phases that loop, so you never run out of program.",
+    phases: ["ultima-phase-1", "ultima-phase-2", "ultima-phase-3"],
+    price: "$120",
+    link: "https://axios-remote-fitness-coaching.kit.com/products/ultima-training-system",
+    headline: "Build muscle in a full gym. Keep building it.",
+    intro: `Ultima is a body-part split built around machines, cables and dumbbells. Four lifting days train back, chest, legs and shoulders/arms. Two cardio days build your aerobic base.
+
+Machines and cables let you push hard with less technique to manage. That means more effort goes into the muscle, and less into balancing the weight.`,
+    who: "Lifters who train in a well-equipped gym and want a body-part split they can follow for the long term.",
+    problem: {
+      title: "Most programs end. Ultima keeps going.",
+      body: `A typical program runs six weeks, then stops. You have to find the next one, learn a new layout and start over.
+
+Ultima is three phases built to run in order. When Phase 3 ends, you start Phase 1 again. Your loads are set from your current numbers, so every cycle starts heavier than the last.`
+    },
+    week: [
+      ["Day 1", "Back / Lats / Biceps", "Rows, pulldowns, curls"],
+      ["Day 2", "Chest / Triceps / Delts", "Presses, flys, extensions"],
+      ["Day 3", "Cardio", "Intervals"],
+      ["Day 4", "Legs / Core", "Squats, leg press, curls"],
+      ["Day 5", "Arms / Shoulders", "Overhead press, raises, arms"],
+      ["Day 6", "Cardio", "Long easy session"]
+    ],
+    weekNote: "Each phase has two blocks. Weeks 1 to 3 build muscle with moderate weights and more reps. Weeks 4 to 6 build strength with heavier weights and fewer reps.",
+    phaseNotes: {
+      "ultima-phase-1": { label: "Build the base", lifts: ["Chest press", "Lat pulldown", "Split squats", "Machine rows"],
+        body: "Learn the Ultima week. Machine and cable lifts for every body part, interval cardio and a 45-minute easy session." },
+      "ultima-phase-2": { label: "Go heavier", lifts: ["Chest press", "Machine rows", "Overhead press", "Lunges"],
+        body: "Longer pyramids on the lead lift of each day, with top sets up to 85%. Cardio intervals get longer." },
+      "ultima-phase-3": { label: "Raise the ceiling", lifts: ["Close-grip incline bench", "Tempo squats", "Bench press", "Back squats"],
+        body: "Three lifts a day, so the main lift gets your best effort. Barbell bench and squat come in, and the easy cardio day grows to 60 minutes." }
+    },
+    loop: {
+      title: "Run it again. Start stronger.",
+      body: `After Phase 3, go back to Phase 1. The exercises are familiar, but the weights are not. Each phase uses percentages of your current best lifts, so the program moves up with you.
+
+Each session also adjusts to the day. If a set feels harder or easier than planned, the app tells you how to change the load. On good days you push. On rough days you still train, without digging a hole.`,
+      steps: ["Phase 1", "Phase 2", "Phase 3", "New numbers"]
+    },
+    constant: ["Six-day week: four body-part days, two cardio days", "Muscle weeks first, then strength weeks, in every phase", "Machines, cables and dumbbells do most of the work", "Two cardio days every week", "Sessions of about 40 to 70 minutes"],
+    changes: ["Lead lifts change each phase", "Top sets get heavier through each phase", "Barbell bench and squat are added in Phase 3", "Your loads rise each cycle as your numbers go up"],
+    includes: [
+      ["All three phases", "Ultima Phases 1, 2 and 3: 18 weeks of programming you can repeat as often as you like."],
+      ["Coaching app", "Every session laid out with sets, reps, loads and rest times."],
+      ["Loads that adjust", "Rate how hard each set felt and the app adjusts your next load."],
+      ["Exercise swaps", "Replace a movement when a machine is taken or something does not feel right."],
+      ["Reset and rerun", "Restart any phase at any time to begin your next cycle."],
+      ["Ongoing support", "Help with technique, setup and questions while you train."]
+    ],
+    faq: [
+      ["How long is one cycle?", "18 weeks: three phases of six weeks each. Run it two or three times a year, with a few easy days between cycles if you need them."],
+      ["Do I have to start at Phase 1?", "Yes, for your first cycle. Phase 1 sets your starting numbers and teaches the layout. After that, the order stays the same each time through."],
+      ["Is the second cycle just a repeat?", "The structure repeats on purpose. The weights do not. Loads are based on your current best lifts, so a stronger you gets a heavier program."],
+      ["What equipment do I need?", "A well-equipped gym: cable stations, selectorized machines, dumbbells, bench, incline bench, barbell and squat rack. A pull-up bar, dip bars and a glute-ham developer are used in some sessions. Any cardio machine works for the cardio days."],
+      ["Can I buy one phase first?", "Yes. Each phase is sold on its own for $50. The full system is $120, and it is the better deal if you plan to keep going."]
+    ]
   }
 ];
