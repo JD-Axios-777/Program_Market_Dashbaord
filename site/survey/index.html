@@ -205,6 +205,7 @@ pre{overflow-x:auto;font-size:12px;background:var(--bg);padding:10px;border-radi
 const R = window.AxiosRules, Q = R.DATA.QUESTIONS;
 // Embedded on axioscoaching.com in an iframe: the page passes its own address as ?host=, so saved links open on the site
 const HOST_URL = (() => { try { return new URLSearchParams(location.search).get('host') || ''; } catch (e) { return ''; } })();
+const PRINT_MODE = (() => { try { return new URLSearchParams(location.search).get('print') === '1'; } catch (e) { return false; } })();
 const EMBEDDED = (() => { try { return window.parent !== window; } catch (e) { return true; } })();
 const toParent = msg => { if (EMBEDDED) try { window.parent.postMessage(msg, '*'); } catch (e) {} };
 if (EMBEDDED) { const sendH = () => toParent({ axiosHeight: document.documentElement.scrollHeight }); try { new ResizeObserver(sendH).observe(document.body); } catch (e) { setInterval(sendH, 500); } addEventListener('load', sendH); }
@@ -481,7 +482,7 @@ function drawResult(app) {
       <p class="help">Answers</p><pre>${esc(JSON.stringify(st.a, null, 2))}</pre>
     </details></div>`;
   // save: link in the address, copy button, and a copy on this device
-  const base = HOST_URL || location.href.split('#')[0];
+  const base = HOST_URL || (location.origin + location.pathname);
   const link = base + '#' + tok;
   try { history.replaceState(null, '', '#' + tok); } catch (e) {}
   store.set('axios-template', { tok, first: st.lead.first || '' });
@@ -502,15 +503,31 @@ function drawResult(app) {
     catch (e) { const tr = document.createElement('tr'); tr.className = 'copyrow'; const td = document.createElement('td'); td.colSpan = 6; const pre = document.createElement('pre'); pre.className = 'copyfall'; pre.textContent = text; td.appendChild(pre); tr.appendChild(td); row.after(tr); btn.textContent = 'Press and hold the text below'; }
   });
   document.getElementById('restart').onclick = () => { st = { started: true, a: {}, hist: [], done: false, lead: null, draft: null, sent: null }; try { history.replaceState(null, '', location.pathname + location.search); } catch (e) {} draw(); };
+  // Print opens the log on its own page in a new tab, so printing never touches the survey (iframes print badly on phones).
+  const printUrl = location.origin + location.pathname + '?print=1' + (HOST_URL ? '&host=' + encodeURIComponent(HOST_URL) : '') + '#' + tok;
   document.getElementById('pdf').onclick = () => {
+    let w = null;
+    if (!PRINT_MODE) { try { w = window.open(printUrl, '_blank'); } catch (e) {} }
+    if (w) return;
     const res = app.querySelector('.result'); res.classList.add('printview');
     document.getElementById('logsheet').scrollIntoView({ behavior: 'smooth', block: 'start' });
-    document.getElementById('pdf-msg').textContent = 'The log sheet below is what prints. Printing is blocked in this preview, so test it on the live site.';
     try { window.print(); } catch (e) {}
   };
   document.getElementById('hidelog').onclick = () => {
     app.querySelector('.result').classList.remove('printview'); document.getElementById('pdf-msg').textContent = '';
   };
+  if (PRINT_MODE) {
+    const ls = document.getElementById('logsheet');
+    const bar = document.createElement('div'); bar.className = 'nav noprint printbar';
+    bar.innerHTML = '<button class="go" id="doprint">Print</button><button class="back" id="closeprint">Back to my template</button>';
+    document.querySelectorAll('header .bar, header .count').forEach(x => x.style.visibility = 'hidden');
+    app.innerHTML = ''; app.appendChild(bar); app.appendChild(ls); ls.style.display = 'block'; ls.style.marginTop = '14px';
+    const hl = document.getElementById('hidelog'); if (hl) hl.parentNode.remove();
+    document.getElementById('doprint').onclick = () => { try { window.print(); } catch (e) {} };
+    document.getElementById('closeprint').onclick = () => { try { window.close(); } catch (e) {} setTimeout(() => { location.href = link; }, 300); };
+    window.scrollTo(0, 0);
+    if (!(window.matchMedia && matchMedia('(pointer:coarse)').matches)) setTimeout(() => { try { window.print(); } catch (e) {} }, 500);
+  }
 }
 
 // ARCHIVED (Dec 24): not shown on the page. Phone logger: pick a day and a week, type what you did. Saved on this device and printed into the log.
