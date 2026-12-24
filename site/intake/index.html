@@ -21,10 +21,11 @@ header{display:flex;align-items:center;gap:14px;max-width:760px;margin:0 auto;pa
 .count{font-size:13px;color:var(--faint);white-space:nowrap;font-variant-numeric:tabular-nums}
 main{max-width:760px;margin:0 auto;padding:32px 16px 64px}
 h1{font-size:clamp(2.8rem,8vw,5rem)}
-h2{font-size:clamp(1.7rem,5vw,2.5rem);margin-bottom:10px}
+h2{font-size:clamp(1.9rem,5.5vw,2.6rem);margin-bottom:8px}
 .kicker{font:800 .8rem "Inter Tight",sans-serif;letter-spacing:.08em;text-transform:uppercase;color:var(--red-ink);margin:0 0 10px}
 .lede{font-size:17px;max-width:56ch;margin:16px 0 26px;color:var(--mute)}
 .help{color:var(--faint);margin:0 0 16px}
+.sub{font-size:18px;line-height:1.45;font-weight:400;color:var(--mute);max-width:52ch;margin:4px 0 0}
 .opts{display:grid;gap:10px;margin-top:22px}
 .opt{display:flex;align-items:center;gap:12px;text-align:left;min-height:56px;padding:12px 18px;background:var(--surface);border:2px solid transparent;border-radius:var(--r);font-weight:700;font-size:16px;width:100%}
 .opt:hover{border-color:var(--line)}
@@ -69,30 +70,30 @@ const NOTIFY_URL = '';             // optional webhook that emails JD each lead 
 // ---------- questions (straight copy of the Outgrow intake survey) ----------
 const Q = [
   { id: 'goals', key: 'intake_goals', section: 'Training goal', type: 'multi',
-    text: 'What training goal are you looking to improve most?', help: 'Select all that apply.',
+    title: 'Your goal', text: 'What training goal are you looking to improve most? Select all that apply.',
     options: ['Build Muscle', 'Build Strength', 'Lose Fat / Get Lean', 'Get Around Injuries / Deal With Pain', 'Lifestyle Adjustment / Accountability', 'Improve Athleticism / Compete', 'Unsure'] },
   { id: 'history', key: 'intake_history', section: 'Training goal', type: 'text',
-    text: 'How long have you been training for your stated goal? Is there any particular barrier holding you back from success?' },
+    title: 'Your training history', text: 'How long have you been training for this goal? Is anything holding you back?' },
   { id: 'equipment', key: 'intake_equipment', section: 'Equipment / environment', type: 'multi', other: true,
-    text: 'Select all equipment you have access to',
+    title: 'Your equipment', text: 'Select everything you have access to.',
     options: ['Barbells', 'Dumbbells', 'Pull-Up Bar', 'Dip Bar / Rings', 'Squat Rack', 'Bench Press', 'Cables / Machines', 'Safety Squat Bar', 'Trap Bar', 'Kettlebells', 'NONE'] },
   { id: 'session', key: 'intake_session', section: 'Time constraints', type: 'single',
-    text: 'Within your day, how long can you commit to exercise?',
+    title: 'Time per session', text: 'How long can you commit to exercise in a day?',
     options: ['1.5–2 hours', '1–1.5 hours', '45 min–1 hour', '30–45 min'] },
   { id: 'feel', key: 'intake_feel', section: 'Training style', type: 'multi',
-    text: 'What best describes the feeling of a good workout?', help: 'Select all that apply.',
+    title: 'Your ideal workout', text: 'What does a good workout feel like to you? Select all that apply.',
     options: ["I'm drenched in sweat and exhausted.", 'I feel my muscles are absolutely PUMPED.', "The next day I'm just sore enough to know I worked out.", "My heart rate is up, I'm sweating just enough to know I worked out, and I'm not worried about being too sore to function the next day."] },
   { id: 'experience', key: 'intake_experience', section: 'Experience', type: 'scale',
-    text: 'How would you rate your experience level?', low: '1 = No experience', high: '7 = Advanced' },
+    title: 'Experience level', text: 'Rate your training experience from 1 to 7.', low: '1 = No experience', high: '7 = Advanced' },
   { id: 'fitness', key: 'intake_fitness', section: 'Current fitness', type: 'text',
-    text: 'How would you define your current level of fitness as it relates to your stated goal?' },
+    title: 'Current fitness', text: 'How would you describe your fitness right now, compared to your goal?' },
   { id: 'days', key: 'intake_days', section: 'Schedule', type: 'single', other: true,
-    text: 'How many days a week could you commit to training?', help: 'Look at your schedule and make an educated guess.',
+    title: 'Training days', text: 'How many days a week could you commit to training? Look at your schedule and make an educated guess.',
     options: ['6–7 days a week', '4–5 days a week', '2–3 days a week', '1–2 days a week'] },
   { id: 'source', key: 'intake_source', section: 'About you', type: 'single',
-    text: 'How did you hear about Axios?', options: ['Podcast', 'Twitter', 'Instagram', 'Friend / Family'] },
+    title: 'How you found us', text: 'How did you hear about Axios?', options: ['Podcast', 'Twitter', 'Instagram', 'Friend / Family'] },
   { id: 'podcast', key: 'intake_podcast', section: 'About you', type: 'single', other: true, when: a => a.source === 'Podcast',
-    text: 'Which podcast brought you to Axios?',
+    title: 'Which podcast?', text: 'Which podcast brought you to Axios?',
     options: ['J Burden Show', 'EXIT', 'Kingpilled / Astrolabe', 'Kruptos / Seeking The Hidden Thing', 'Pony Express Radio / OGC', 'Cascade Frontier / Chaining Egregores'] },
 ];
 
@@ -137,12 +138,12 @@ function draw() {
     app.querySelector('#start').onclick = () => { st.step = 0; draw(); };
   } else if (st.sent) {
     const first = (st.lead.name.trim().split(/\s+/)[0] || '');
-    app.innerHTML = `<p class="kicker">Thank you</p><h2>${first ? 'Got it, ' + esc(first) + '.' : 'Got it.'}</h2><p class="lede">I'll read your answers and follow up by email shortly.</p>
+    app.innerHTML = `<h2>${first ? 'Thanks, ' + esc(first) : 'Thanks'}</h2><p class="sub">I'll read your answers and follow up by email shortly.</p>
       <div class="done"><h3>Want to talk it through now?</h3><p>Book a short call and we'll go over your goals and the best way to train for them.</p><div class="nav">${BOOKING_URL ? `<a class="go" href="${esc(BOOKING_URL)}" target="_blank" rel="noopener">Book a call</a>` : `<a class="go" href="mailto:jd@axioscoaching.com?subject=${encodeURIComponent('Intake survey: call request')}">Book a call</a>`}</div></div>
       <div class="done"><h3>Or start training today</h3><p>Browse the Axios program library and filter by your goal, days and equipment.</p><div class="nav"><a class="go dark" href="${esc(LIBRARY_URL)}" target="_top">Browse the training library</a></div></div>`;
   } else if (st.step >= qs.length) {
     const L = st.lead;
-    app.innerHTML = `<p class="kicker">Last step</p><h2>Leave an email. We'll follow up shortly.</h2>
+    app.innerHTML = `<h2>Last step</h2><p class="sub">Leave your name and email and we'll follow up shortly.</p>
       <form id="lead" novalidate>
         <label class="f" for="l-name">Name</label><input type="text" id="l-name" autocomplete="name" value="${esc(L.name)}" required>
         <label class="f" for="l-email">Email</label><input type="email" id="l-email" autocomplete="email" inputmode="email" value="${esc(L.email)}" required>
@@ -177,7 +178,7 @@ function draw() {
     } else {
       body = `<textarea id="txt" placeholder="Write here">${esc(v || '')}</textarea>`;
     }
-    app.innerHTML = `<p class="kicker">${esc(q.section)}</p><h2>${esc(q.text)}</h2>${q.help ? `<p class="help">${esc(q.help)}</p>` : ''}${body}
+    app.innerHTML = `<h2>${esc(q.title)}</h2><p class="sub">${esc(q.text)}</p>${body}
       <div class="nav"><button class="go" id="next" ${answered(q) ? '' : 'disabled'}>Next</button><button class="back" id="prev">Back</button></div>`;
     const next = app.querySelector('#next');
     const refresh = () => { next.disabled = !answered(q); };
