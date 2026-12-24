@@ -1,0 +1,552 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Axios training template survey</title>
+<meta name="claude:search" content="A step-by-step training survey that asks about goal, training days, equipment and lift comfort, then builds a matched free training template. One question per screen with a progress bar and back button, in a light gray, black and red style. Also called a program quiz or workout finder.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Caveat:wght@600&family=Inter+Tight:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+/* Axios brand, matched to the program library (axioscoaching.com/training). Light only, like the library. */
+:root{color-scheme:light;--bg:#DAD7D2;--surface:#E6E3DE;--stone:#CBC6BE;--line:#ADA79C;--ink:#151414;--mute:#3B3836;--faint:#55504C;--red:#F91C1C;--red-ink:#A31111;--r:15px;--r-lg:20px}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 "Inter Tight","Helvetica Neue",Arial,sans-serif;overflow-x:clip}
+h1,h2{font-weight:800;letter-spacing:-.03em;line-height:.92;margin:0;text-transform:uppercase;text-wrap:balance;overflow-wrap:break-word}
+button{font:inherit;color:inherit;cursor:pointer}
+button:focus-visible{outline:2px solid var(--red);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+header{display:flex;align-items:center;gap:14px;max-width:760px;margin:0 auto;padding:20px 16px 0}
+.logo{display:inline-flex;align-items:center;gap:10px;font:800 1.25rem "Inter Tight",sans-serif;letter-spacing:.02em}
+.logo img{width:32px;height:32px;border-radius:7px}
+.bar{flex:1;height:6px;background:var(--stone);border-radius:3px;overflow:hidden}
+.bar i{display:block;height:100%;width:0;background:var(--red);transition:width .25s}
+.count{font-size:13px;color:var(--faint);white-space:nowrap;font-variant-numeric:tabular-nums}
+</style>
+<header><div class="logo"><img src="axios-icon.png" alt="">AXIOS</div><div class="bar"><i id="fill"></i></div><div class="count" id="count"></div></header>
+
+<style>
+main{max-width:760px;margin:0 auto;padding:32px 16px 64px}
+h1{font-size:clamp(2.8rem,8vw,5rem)}
+h2{font-size:clamp(1.9rem,5.5vw,2.8rem);margin-bottom:10px}
+.lede{font-size:17px;max-width:56ch;margin:16px 0 26px;color:var(--mute)}
+.help{color:var(--faint);margin:0 0 16px}
+h2 .detail{display:block;color:var(--faint)}
+.opts{display:grid;gap:10px;margin-top:22px}
+.opt{display:flex;flex-direction:column;align-items:flex-start;text-align:left;min-height:58px;padding:14px 18px;background:var(--surface);border:2px solid transparent;border-radius:var(--r);transition:border-color .15s}
+.opt:hover{border-color:var(--line)}
+.opt[aria-pressed=true]{border-color:var(--ink)}
+.opt span{font-weight:700;font-size:16px}
+.opt small{color:var(--faint);font-size:14px}
+.multi .opt{flex-direction:row;align-items:center;gap:12px}
+.box{flex:none;width:22px;height:22px;border:2px solid var(--line);border-radius:6px;display:grid;place-items:center;color:var(--ink);font-size:14px;font-style:normal;font-weight:800}
+.opt[aria-pressed=true] .box{background:var(--red);border-color:var(--red)}
+.nav{display:flex;gap:14px;margin-top:26px;align-items:center;flex-wrap:wrap}
+.go{display:inline-flex;align-items:center;min-height:48px;padding:0 26px;border:0;border-radius:var(--r);background:var(--red);color:var(--ink);font-weight:700;font-size:.95rem}
+.go:hover{filter:brightness(1.06)}
+.back{background:none;border:0;color:var(--mute);padding:12px 4px;min-height:44px;text-decoration:underline;text-underline-offset:3px}
+.result .name{font-size:clamp(2.8rem,9vw,5.5rem);margin:6px 0 14px}
+.tag{display:inline-block;background:var(--stone);color:var(--ink);font-size:.78rem;font-weight:600;padding:4px 10px;border-radius:8px;margin:0 6px 6px 0}
+.tag.ink{background:var(--ink);color:var(--bg)}
+.weeks{display:grid;gap:16px}
+.wk h3{font-size:.9rem;font-weight:800;text-transform:uppercase;letter-spacing:.04em;margin:0 0 10px}
+.days{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}
+.day{background:var(--surface);border-radius:var(--r);padding:12px 14px}
+.day b{display:block;font-size:.78rem;color:var(--red-ink);font-weight:700}
+.day span{display:block;font-weight:700;line-height:1.25;margin:2px 0}
+.day small{color:var(--faint);font-size:13px}
+.note{border-left:3px solid var(--red);padding:10px 14px;background:var(--surface);border-radius:0 var(--r) var(--r) 0;margin:16px 0}
+form.gate{display:grid;gap:14px;margin-top:22px;background:var(--surface);border-radius:var(--r-lg);padding:22px}
+.gate label{display:grid;gap:6px;font-weight:700;font-size:14px}
+.gate label small{font-weight:400;color:var(--faint)}
+.gate input{font:inherit;font-size:16px;min-height:48px;padding:0 14px;border:2px solid var(--line);border-radius:12px;background:#fff;color:var(--ink)}
+.gate input:focus{outline:none;border-color:var(--ink)}
+.gate .err{color:var(--red-ink);font-size:14px;margin:0;min-height:1.2em}
+.consent{font-size:13px;color:var(--faint);margin:0}
+.consent a{color:var(--ink)}
+.locked{display:flex;gap:10px;flex-wrap:wrap;margin:18px 0 0}
+.locked i{font-style:normal;background:var(--stone);color:var(--faint);border-radius:var(--r);padding:10px 14px;font-size:14px;font-weight:600}
+.progbox{margin-top:22px;border:1px solid var(--line);border-radius:var(--r-lg);padding:0 22px 22px}
+details.progwrap{margin:0;border:0;padding:0;background:transparent}
+.progwrap>summary{font:800 1.2rem "Inter Tight",sans-serif;min-height:64px;display:flex;align-items:center;justify-content:space-between;list-style:none;text-transform:uppercase}
+.progwrap>summary::-webkit-details-marker{display:none}
+.progwrap>summary::after{content:"+";font:600 1.6rem "Inter Tight",sans-serif}
+.progwrap[open]>summary::after{content:"−"}
+#prog[open]~.weeks{display:none}
+.ptable{width:100%;table-layout:fixed;border-collapse:collapse;font-size:14px;margin:6px 0 18px}
+.ptable th{text-align:left;font-size:12px;color:var(--faint);font-weight:600;padding:6px 8px;border-bottom:1px solid var(--line)}
+.ptable td{padding:8px;border-top:1px solid var(--stone);vertical-align:top}
+.ptable tr.ds td{border-top:2px solid var(--line)}
+.ptable td.dl{font-weight:700}
+.ptable td.sl{color:var(--red-ink);font-weight:700;width:2.5em}
+.ptable td.rx{font-variant-numeric:tabular-nums}
+.ptable td.rest{white-space:nowrap}
+.ptable td.eff{font-size:13px;color:var(--mute)}
+.same{color:var(--faint);font-style:italic;font-size:12px}
+.key{margin:14px 0 6px;break-inside:avoid}
+.key h4{font:800 .9rem "Inter Tight",sans-serif;text-transform:uppercase;letter-spacing:.02em;margin:0 0 6px}
+.key dl{display:grid;grid-template-columns:minmax(0,10em) minmax(0,1fr);gap:4px 14px;margin:0;font-size:13px}
+.key dt{font-weight:700}.key dd{margin:0;color:var(--mute)}
+.disclaim{font-size:13px;color:var(--mute);margin:10px 0 0;border-left:3px solid var(--red);padding:6px 10px;background:var(--surface);border-radius:0 8px 8px 0}
+.save,.offer{background:var(--surface);border-radius:var(--r-lg);padding:18px 22px;margin:18px 0 0}
+.save h3,.offer h3{font:800 1rem "Inter Tight",sans-serif;text-transform:uppercase;letter-spacing:.02em;margin:0 0 6px}
+.save p,.offer p{margin:0 0 8px}
+.copyday{display:block;margin-top:8px;width:100%;max-width:200px;min-height:40px;border:2px solid var(--ink);border-radius:10px;background:transparent;font-weight:700;font-size:13px}
+.copyday:active{background:var(--ink);color:#fff}
+.copyfall{white-space:pre-wrap;font-size:12px;background:#fff;padding:8px;border-radius:8px;margin:8px 0 0;user-select:all;max-height:280px;overflow:auto}
+.swaps{margin:0 0 14px}.swaps h4{font:800 .9rem "Inter Tight",sans-serif;text-transform:uppercase;letter-spacing:.02em;margin:0 0 6px}.swaps p{margin:0 0 6px;font-size:14px;color:var(--mute)}.swaps p b{color:var(--ink)}
+.mobonly{display:none}@media(max-width:700px){.mobonly{display:block}}
+.printpitch{margin:22px 0 0}
+.printpitch h3{font:800 1rem "Inter Tight",sans-serif;text-transform:uppercase;letter-spacing:.02em;margin:0 0 6px}
+.printpitch ul{margin:0;padding-left:18px;color:var(--mute)}.printpitch li{margin:4px 0}
+.legal{margin:26px 0 0;padding:16px 18px;border:1px solid var(--line);border-radius:var(--r-lg);font-size:13px;color:var(--mute)}
+.legal h3{font:800 .9rem "Inter Tight",sans-serif;text-transform:uppercase;letter-spacing:.02em;margin:0 0 6px;color:var(--ink)}
+.legal p{margin:0 0 6px}.legal p:last-child{margin:0}
+@media print{.legal{break-inside:avoid;border-color:#999}}
+.linktext{display:inline-block;margin-top:4px;color:var(--ink);overflow-wrap:anywhere;user-select:all}
+.saverow input{flex:1 1 220px;font:inherit;font-size:14px;min-height:48px;padding:0 12px;border:2px solid var(--line);border-radius:12px;background:#fff;color:var(--ink)}
+.offer{background:var(--ink);color:var(--bg)}
+.offer h3{color:#fff}.offer .help{color:var(--stone)}
+.offer ul{margin:6px 0 0;padding-left:18px}.offer li{margin:4px 0}
+a.go{text-decoration:none}
+details.logger{margin-top:14px;border:1px solid var(--line);border-radius:var(--r-lg);padding:0 18px}
+.logger>summary{font:800 1.05rem "Inter Tight",sans-serif;min-height:58px;display:flex;align-items:center;text-transform:uppercase;cursor:pointer}
+.logger[open]{padding-bottom:16px}
+.chips{display:flex;gap:8px;overflow-x:auto;padding:4px 0 8px}
+.chip{flex:none;min-height:40px;padding:0 14px;border-radius:99px;border:2px solid var(--line);background:#fff;font-weight:600;font-size:14px}
+.chip.on{background:var(--ink);color:#fff;border-color:var(--ink)}
+.chip.ul:not(.on){background:var(--stone)}
+.cue{margin:6px 0 10px;font-size:14px}.cue b{display:block}
+.lrow{display:grid;gap:6px;padding:10px 0;border-top:1px solid var(--stone)}
+.lrow span{font-size:14px}.lrow small{display:block;color:var(--faint);font-size:12px}
+.lrow input{font:inherit;font-size:16px;min-height:48px;padding:0 12px;border:2px solid var(--line);border-radius:12px;background:#fff;color:var(--ink)}
+.typed{font-size:12px;color:#1f3a8a}
+.ptable small{display:block;color:var(--faint);font-size:12px}
+.wkh{font:800 1rem "Inter Tight",sans-serif;text-transform:uppercase;margin:14px 0 0}
+.summary{background:var(--surface);border-radius:var(--r-lg);padding:18px 22px;margin:22px 0 0}
+.summary h3{font:800 1rem "Inter Tight",sans-serif;text-transform:uppercase;letter-spacing:.02em;margin:0 0 10px}
+.summary p{margin:0 0 6px}.summary p:last-child{margin:0}
+@media(max-width:600px){.ptable colgroup{display:none}.ptable td.rx{white-space:normal}.ptable thead{display:none}.ptable tr{display:grid;grid-template-columns:2.5em 1fr;padding:6px 0;border-top:1px solid var(--stone)}.ptable tr.ds{border-top:2px solid var(--line)}.ptable td{border:0;padding:2px 6px}.ptable td.dl{grid-column:1/-1}.ptable tr.copyrow{display:block}.ptable tr.copyrow td{display:block;padding:0}.ptable td.dl:empty{display:none}.ptable td.rx{grid-column:2}.ptable td.rest::before{content:"Rest: "}.ptable td.eff{grid-column:2}.ptable td.eff::before{content:"Effort: "}.ptable tr.ds td{border:0}}
+.logsheet{display:none;margin-top:22px}
+.printview .logsheet{display:block}
+.logsheet h3{font:800 1rem "Inter Tight",sans-serif;text-transform:uppercase;letter-spacing:.02em;margin:0 0 6px}
+.logscroll{overflow-x:auto}
+.ltable{width:100%;min-width:620px;table-layout:fixed;border-collapse:collapse;font-size:13px;margin:6px 0 18px;background:#fff}
+.ltable th,.ltable td{border:1px solid var(--line);padding:6px;vertical-align:top;text-align:left}
+.ltable th{font-size:12px;font-weight:700}
+.ltable th small{display:block;color:var(--faint);font-weight:400;font-size:11px}
+.ltable td.sl{color:var(--red-ink);font-weight:700}
+.ltable td.log{height:64px}
+.ltable td small{display:block;color:var(--faint);font-size:11px;margin-top:2px}
+.ltable .ul{background:#f4f3f1}
+.ltable th b.rl{display:block;color:var(--red-ink);font-size:11px;font-weight:700;margin:2px 0 1px}
+.ltable th.ul{background:var(--stone)}
+.example{margin-top:8px;break-inside:avoid}
+.example h4{font:800 .9rem "Inter Tight",sans-serif;text-transform:uppercase;letter-spacing:.02em;margin:0 0 6px}
+.ltable.ex td.log{height:auto}
+.hand{font-family:Caveat,"Bradley Hand","Segoe Print",cursive;font-weight:600;color:#1f3a8a;font-size:17px;line-height:1.1}
+.exnotes{margin:0 0 10px;padding-left:18px;font-size:13px;color:var(--mute)}
+.exnotes li{margin:2px 0}
+.logrules{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px;margin:10px 0 18px}
+.logrules>div{background:var(--surface);border-radius:var(--r);padding:14px 16px}
+.logrules h4{font:800 .9rem "Inter Tight",sans-serif;text-transform:uppercase;letter-spacing:.02em;margin:0 0 8px}
+.logrules p{margin:0 0 8px;font-size:14px;color:var(--mute)}.logrules p:last-child{margin:0}
+@media print{.logrules>div{background:#f3f2ef}.logrules{break-inside:avoid}}
+.ltable tr.dh td{background:var(--stone);font-weight:800;font-size:12px;text-transform:uppercase}
+.ltable tr.dh td.date{font-weight:400;text-transform:none;color:var(--faint)}
+@media print{header,.nav,#test,.noprint{display:none!important}body{background:#fff}main{padding:0}.day,.summary{background:#f3f2ef}details.progwrap>summary::after{content:""}.progbox{display:none!important}.logsheet{display:block!important}.logscroll{overflow:visible}.ltable{min-width:0}.ltable tr,.ltable tbody.lday{break-inside:avoid}.wkh{break-after:avoid}}
+details{margin-top:28px;background:var(--surface);border:1px dashed var(--line);border-radius:var(--r);padding:12px 16px}
+summary{cursor:pointer;font-weight:700}
+dl{display:grid;grid-template-columns:minmax(0,10em) minmax(0,1fr);gap:4px 14px;font-size:14px;margin:12px 0}
+dt{color:var(--faint)}dd{margin:0;overflow-wrap:anywhere}
+pre{overflow-x:auto;font-size:12px;background:var(--bg);padding:10px;border-radius:8px;max-height:320px}
+</style>
+<style>
+.intro .lede{margin-bottom:8px}
+.fixes{display:grid;gap:10px;margin:26px 0 0;padding:0;list-style:none}
+.fixes li{display:grid;grid-template-columns:minmax(0,9em) minmax(0,1fr);gap:4px 18px;background:var(--surface);border-radius:var(--r);padding:14px 18px}
+.fixes .p{font-weight:800}
+.fixes .f{color:var(--mute)}
+.fixes .f::before{content:"→ ";color:var(--red)}
+@media(max-width:600px){.fixes li{grid-template-columns:minmax(0,1fr)}}
+.gets{display:flex;flex-wrap:wrap;gap:8px;margin:20px 0 0}
+.gets .tag{margin:0;font-size:.85rem;padding:6px 12px}
+.small{font-size:13px;color:var(--faint);margin:12px 0 0}
+.intro h3{font:800 1rem "Inter Tight",sans-serif;text-transform:uppercase;letter-spacing:.02em;margin:30px 0 0}
+</style>
+<main id="app">
+ <div class="intro">
+  <h1>Get your free training template</h1>
+  <p class="lede">A training plan built for your goal, your schedule and the equipment you actually have.</p>
+  <p class="lede">Answer a few questions. Get your week laid out day by day, with exercises, sets and reps.</p>
+  <h3>Built around you</h3>
+  <ul class="fixes">
+    <li><span class="p">Your goal</span><span class="f">Split and rep ranges set for muscle, strength, power or overall fitness</span></li>
+    <li><span class="p">Your schedule</span><span class="f">Built for 2, 3 or 4 days a week</span></li>
+    <li><span class="p">Your equipment</span><span class="f">Every exercise matches what you have</span></li>
+    <li><span class="p">Your body</span><span class="f">Avoids lifts that hurt and swaps in ones you can train today</span></li>
+    <li><span class="p">Your sessions</span><span class="f">Every day in order, with sets and reps</span></li>
+    <li><span class="p">Your progress</span><span class="f">A printable log to track every session</span></li>
+  </ul>
+  <div class="nav"><button class="go start" id="start">Build my template</button></div>
+  <p class="small">Free. Takes about 3 minutes. Your template unlocks with your email.</p>
+ </div>
+</main>
+
+<script src="axios-rules.js"></script>
+<script src="axios-program.js"></script>
+<script>
+{
+const R = window.AxiosRules, Q = R.DATA.QUESTIONS;
+// Embedded on axioscoaching.com in an iframe: the page passes its own address as ?host=, so saved links open on the site
+const HOST_URL = (() => { try { return new URLSearchParams(location.search).get('host') || ''; } catch (e) { return ''; } })();
+const EMBEDDED = (() => { try { return window.parent !== window; } catch (e) { return true; } })();
+const toParent = msg => { if (EMBEDDED) try { window.parent.postMessage(msg, '*'); } catch (e) {} };
+if (EMBEDDED) { const sendH = () => toParent({ axiosHeight: document.documentElement.scrollHeight }); try { new ResizeObserver(sendH).observe(document.body); } catch (e) { setInterval(sendH, 500); } addEventListener('load', sendH); }
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const rxHtml = s => String(s).split(', then ').map(esc).join('<br>');
+let st = { started: false, a: {}, hist: [], done: false, lead: null, draft: null, sent: null };
+
+// answers: lift_* write into a.lifts, kb_weight into kbHeaviest, gym_kb into gymKB, rhythm_followup into secondQuality
+const KEY = { gym_kb: 'gymKB', kb_pairs: 'kbPairs', kb_comfort: 'kbComfort', kb_weight: 'kbHeaviest', rhythm_followup: 'secondQuality' };
+const get = id => Q[id].lift ? (st.a.lifts || {})[Q[id].lift] : st.a[KEY[id] || id];
+const set = (id, v) => { if (Q[id].lift) st.a.lifts = { ...(st.a.lifts || {}), [Q[id].lift]: v }; else st.a[KEY[id] || id] = v; };
+const unset = id => { if (Q[id].lift) { if (st.a.lifts) delete st.a.lifts[Q[id].lift]; } else delete st.a[KEY[id] || id]; };
+const isSet = id => get(id) !== undefined;
+
+function nextId() { return R.questions(st.a).find(id => !st.hist.includes(id)); }
+
+function progress() {
+  const est = { goal: 'fitness', days: 3, ...st.a };
+  if (!est.location) Object.assign(est, { location: 'full', gymKB: true });
+  else if (/garage|less/.test(est.location) && !st.hist.includes('equipment')) est.equipment = ['barbell', 'rack', 'bench', 'dumbbells', 'pullupBar', 'kettlebells'];
+  const all = R.questions(est), n = st.hist.length;
+  const total = st.done ? n : Math.max(all.length, n + 1);
+  document.getElementById('fill').style.width = (st.done ? 100 : (n / total) * 100) + '%';
+  document.getElementById('count').textContent = st.started && !st.done ? `${n + 1} of ${total}` : '';
+}
+
+function draw() {
+  const app = document.getElementById('app');
+  if (st.started) toParent({ axiosTop: true });
+  progress();
+  if (!st.started) return;
+  if (st.done) return st.lead ? drawResult(app) : drawGate(app);
+  const id = nextId();
+  if (!id) { st.done = true; return draw(); }
+  const q = Q[id], multi = !!q.multi, cur = get(id);
+  app.innerHTML = `<h2>${q.parts ? `${esc(q.parts[0])} <span class="detail">${esc(q.parts[1])}</span> ${esc(q.parts[2])}` : esc(q.text)}</h2>${q.help ? `<p class="help">${esc(q.help)}</p>` : ''}
+    <div class="opts ${multi ? 'multi' : ''}">${q.options.map(([v, label, sub], i) => {
+      const on = multi ? (cur || []).includes(v) : cur === v;
+      return `<button class="opt" data-i="${i}" aria-pressed="${on}">${multi ? '<i class="box">' + (on ? '✓' : '') + '</i>' : ''}<span>${esc(label)}</span>${sub ? `<small>${esc(sub)}</small>` : ''}</button>`;
+    }).join('')}</div>
+    <div class="nav">${multi ? '<button class="go" id="next">Continue</button>' : ''}${st.hist.length ? '<button class="back" id="back">Back</button>' : ''}</div>`;
+  app.querySelectorAll('.opt').forEach(b => b.onclick = () => {
+    const v = q.options[+b.dataset.i][0];
+    if (multi) {
+      const list = new Set(get(id) || []); list.has(v) ? list.delete(v) : list.add(v);
+      set(id, [...list]); draw();
+    } else { set(id, v); st.hist.push(id); draw(); }
+  });
+  if (multi) { if (!isSet(id)) set(id, []); document.getElementById('next').onclick = () => { st.hist.push(id); draw(); }; }
+  const back = document.getElementById('back');
+  if (back) back.onclick = goBack;
+  app.querySelector('.opt')?.focus({ preventScroll: true });
+}
+
+function goBack() {
+  // drop the current (unanswered) question's partial value and the last answer
+  const cur = nextId(); if (cur && Q[cur].multi && !st.hist.includes(cur)) unset(cur);
+  const id = st.hist.pop(); if (id) unset(id);
+  st.done = false; st.lead = null; draw();
+}
+
+
+// ---- Email gate ----------------------------------------------------------
+// TODO before launch: set the privacy policy URL.
+const PRIVACY_URL = '';
+// Kit: the public form endpoint, no API key in the page. The survey-completed tag comes from a Kit rule on this form.
+const KIT = {
+  surveyFormId: '10379514',   // AXIOS Program Survey
+  appFormId: '',              // optional second form for demo requests (a Kit rule on it adds wants-app). Empty = email only.
+  endpoint: id => `https://app.kit.com/forms/${id}/subscriptions`,
+};
+const CONSENT = 'By entering your email, you agree to receive your training template and occasional training emails from Axios. Unsubscribe anytime.';
+
+function kitPayload(r) {
+  return { email: st.lead.email, first_name: st.lead.first || '', fields: { goal: r.kit.goal, days: r.kit.days, equipment: r.kit.equipment, focus: r.kit.focus, split_brand: r.kit.split_brand, demo_code: r.kit.demo_code }, form: KIT.surveyFormId, tag_by_kit_rule: 'survey-completed' };
+}
+// Posts a signup to a Kit form. Fire-and-forget: the template always unlocks, even if Kit is slow or blocked.
+function sendToKit(payload, formId = KIT.surveyFormId) {
+  if (!formId) return Promise.resolve(payload);
+  const fd = new FormData();
+  fd.append('email_address', payload.email);
+  if (payload.first_name) fd.append('fields[first_name]', payload.first_name);
+  for (const [k, v] of Object.entries(payload.fields || {})) fd.append(`fields[${k}]`, String(v));
+  const post = fetch(KIT.endpoint(formId), { method: 'POST', body: fd, mode: 'no-cors' }).then(() => { payload.status = 'sent'; }).catch(() => { payload.status = 'failed (blocked or offline)'; });
+  const timeout = new Promise(res => setTimeout(res, 2500));
+  return Promise.race([post, timeout]).then(() => payload);
+}
+
+function drawGate(app) {
+  const r = R.resolve(st.a);
+  const draft = st.draft || {};
+  app.innerHTML = `<div class="result">
+    <p class="help">You matched with</p>
+    <h1 class="name">${esc(r.clientName)}</h1>
+    <div><span class="tag ink">${esc(r.days)} days a week</span><span class="tag">${esc(r.kit.goal)}</span></div>
+    <p class="help" style="margin:20px 0 0">Enter your email to unlock:</p><div class="locked" style="margin-top:8px"><i>Your week, day by day</i><i>Exercises, sets and reps</i><i>Printable training log</i></div>
+    <form class="gate" id="gate" novalidate>
+      <label for="g-first">First name <small>Optional</small><input id="g-first" name="first" autocomplete="given-name" value="${esc(draft.first || '')}"></label>
+      <label for="g-email">Email<input id="g-email" name="email" type="email" autocomplete="email" required value="${esc(draft.email || '')}"></label>
+      <p class="err" id="g-err" role="alert"></p>
+      <div><button class="go" type="submit">Show my template</button></div>
+      <p class="consent">${esc(CONSENT)} Training with this template means you accept the training disclaimer shown with your template. ${PRIVACY_URL ? `<a href="${esc(PRIVACY_URL)}" target="_blank" rel="noopener">Privacy policy</a>` : '<span>Privacy policy link goes here.</span>'}</p>
+    </form>
+    <div class="nav"><button class="back" id="back">Back</button></div></div>`;
+  const f = document.getElementById('gate');
+  f.addEventListener('input', () => { st.draft = { first: f.first.value, email: f.email.value }; });
+  f.addEventListener('submit', e => {
+    e.preventDefault();
+    const email = f.email.value.trim();
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)) { document.getElementById('g-err').textContent = 'Enter a valid email to see your template.'; f.email.focus(); return; }
+    st.lead = { email, first: f.first.value.trim() };
+    st.sent = kitPayload(r);
+    sendToKit(st.sent).then(() => { window.scrollTo(0, 0); draw(); });
+  });
+  document.getElementById('back').onclick = goBack;
+}
+
+// Effort: when a lift's cue matches the lift above it on the same day, show "Same as above"
+const effCell = (list, k) => (k && list[k - 1].effort === list[k].effort) ? '<span class="same">Same as above</span>' : esc(list[k].effort || '');
+
+// Key: short terms used on the sheet, shown only when the template uses them
+const KEY_TERMS = [
+  [/\bDB\b/, 'DB', 'Dumbbell'],
+  [/\bKB\b/, 'KB', 'Kettlebell'],
+  [/\bRDL\b/, 'RDL', 'Romanian deadlift: a hip hinge. Lower the weight along your legs with soft knees, then stand tall'],
+  [/^Paused/, 'Paused', 'Hold 2 seconds at the bottom of each rep, then lift'],
+  [/^Speed/, 'Speed', 'Light to moderate weight, every rep as fast as you can with good form'],
+  [/Rear-Foot-Elevated/, 'Rear-foot-elevated', 'Back foot on a bench behind you'],
+  [/Front-Foot-Elevated/, 'Front-foot-elevated', 'Front foot on a low step or plate'],
+  [/Close-Grip/, 'Close-grip', 'Hands about shoulder-width apart on the bar'],
+  [/^Negative/, 'Negative', 'Jump or step to the top, then lower yourself slowly for 5 seconds'],
+];
+function keyHtml(prog, withBW) {
+  const names = prog.flatMap(w => w.days.flatMap(d => d.lifts.map(l => l.name))).concat(withBW ? ['Barbell Bench Press', 'Pull-Up', 'KB Swing'] : []);
+  const rows = KEY_TERMS.filter(([re]) => names.some(n => re.test(n))).map(([, t, d]) => [t, d]);
+  if (withBW) rows.push(['BW', 'Bodyweight, as in the example']);
+  rows.push(['4–5 × 3–5', 'Sets × reps: 4 sets (a 5th is optional) of 3 to 5 reps']);
+  rows.push(['A1, B1, C1 / C2', 'The order to do them in. Same letter: alternate between the two, resting between each']);
+  rows.push(['Each leg / each arm', 'Count the reps for one side, then do the other']);
+  return `<section class="key"><h4>Key</h4><dl>${rows.map(([t, d]) => `<dt>${esc(t)}</dt><dd>${esc(d)}</dd>`).join('')}</dl><p class="disclaim">New to an exercise? Look it up before you train it, or email JD at jd@axioscoaching.com. Start light, and stop any exercise that causes pain.</p></section>`;
+}
+
+// Log columns. Every 4th week unloads. A/B templates: Week A = weeks 1, 3, 5, 7 and Week B = weeks 2, 4, 6, 8.
+const CUES = ['Finish: easier number', 'Finish: work toward harder', 'Finish: harder number', 'Unload: finish 4+ left'];
+function colsFor(multi, wi) {
+  const ns = multi ? [1, 3, 5, 7].map(n => n + wi) : [1, 2, 3, 4];
+  return ns.map(n => ({ n, cue: CUES[(n - 1) % 4], unload: (n - 1) % 4 === 3 }));
+}
+
+// Save link: answers packed into a short code in the address (#t-...). No server needed.
+const TOK = ['goal', 'days', 'location', 'experience', 'lift_squat', 'lift_deadlift', 'lift_bench', 'pullups', 'gym_kb', 'kb_pairs', 'kb_comfort', 'sex', 'kb_weight', 'rhythm', 'rhythm_followup'];
+function encodeTok() {
+  let t = '';
+  for (const id of TOK) { const v = get(id); const i = v === undefined ? -1 : Q[id].options.findIndex(o => o[0] === v); t += i < 0 ? 'z' : i.toString(36); }
+  const e = st.a.equipment; let m = 0;
+  if (e) Q.equipment.options.forEach(([v], i) => { if (e.includes(v)) m |= 1 << i; });
+  return 't-' + t + (e ? m.toString(36).padStart(2, '0') : 'zz');
+}
+function decodeTok(tok) {
+  const t = String(tok || '').replace(/^#?t-/, '');
+  if (!/^[0-9a-z]+$/.test(t) || t.length !== TOK.length + 2) return null;
+  const save = st.a; st.a = {};
+  TOK.forEach((id, k) => { const c = t[k]; if (c === 'z') return; const o = Q[id].options[parseInt(c, 36)]; if (o) set(id, o[0]); });
+  const e = t.slice(TOK.length);
+  if (e !== 'zz') { const m = parseInt(e, 36); st.a.equipment = Q.equipment.options.filter((_, i) => m & (1 << i)).map(o => o[0]); }
+  const a = st.a; st.a = save;
+  try { R.resolve(a); return a; } catch (err) { return null; }
+}
+const store = {
+  get(k) { try { return JSON.parse(localStorage.getItem(k) || 'null'); } catch (e) { return null; } },
+  set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); return true; } catch (e) { return false; } },
+};
+let LOG = {}, LOGKEY = '';
+const logKey = (w, d, slot, n) => `${w.week || ''}|${d.day}|${slot}|${n}`;
+const logGet = (w, d, slot, n) => LOG[logKey(w, d, slot, n)] || '';
+
+// Copy to notes: one day as plain text, with a line under each lift to write in
+function dayText(r, prog, wi, di, multi) {
+  const w = prog[wi], d = w.days[di];
+  const head = `${r.clientName} · ${multi ? 'Week ' + w.week + ' · ' : ''}Day ${d.day} · ${d.label.replace(/^[AB]: /, '')}`;
+  const lines = [head, multi ? `Week number (${w.week === 'A' ? '1, 3, 5 or 7' : '2, 4, 6 or 8'}): ___   Date: ___` : 'Week (1–4): ___   Date: ___', 'Finish each set: week 1 the easier number, week 2 toward the harder, week 3 the harder number, week 4 unload (4+ left).', ''];
+  for (const l of d.lifts) {
+    lines.push(`${l.slot} ${l.name}: ${l.rx}${l.note ? ' (' + l.note + ')' : ''}`);
+    lines.push(`   ${l.effort || ''} · Rest ${l.rest || ''}`);
+    lines.push('   → ');
+    lines.push('');
+  }
+  lines.push('Write each set as weight × reps, like 135 × 5, 5, 4, 4.');
+  return lines.join('\n');
+}
+
+function drawResult(app) {
+  const r = R.resolve(st.a);
+  const prog = R.buildProgram(r);
+  const tok = encodeTok();
+  LOGKEY = 'axios-log-' + tok; LOG = store.get(LOGKEY) || {};
+  const multi = r.week.length > 1;
+  const weeks = r.week.map((wk, i) => `<div class="wk">${multi ? `<h3>Week ${String.fromCharCode(65 + i)}</h3>` : ''}
+    <div class="days">${wk.map((d, j) => { const n = ((prog[i] || {}).days || [])[j]?.lifts.length || 0; const mins = r.split === 'fallback' ? '30–40' : `${Math.round(n * 7.5 / 5) * 5}–${n * 10}`; return `<div class="day"><b>Day ${d.day}</b><span>${esc(d.label)}</span><small>${n} exercises · about ${mins} min</small></div>`; }).join('')}</div></div>`).join('');
+  const table = prog.map((w, wi) => `${multi ? `<p class="wkh">Week ${esc(w.week)}</p>` : ''}<table class="ptable"><colgroup><col style="width:19%"><col style="width:5%"><col style="width:26%"><col style="width:17%"><col style="width:21%"><col style="width:12%"></colgroup><thead><tr><th>Day</th><th></th><th>Lift</th><th>Sets × reps</th><th>Effort</th><th>Rest</th></tr></thead><tbody>${
+    w.days.map((d, di) => d.lifts.map((l, k) => `<tr class="${k ? '' : 'ds'}"><td class="dl">${k ? '' : `Day ${esc(d.day)} · ${esc(d.label)}<button class="copyday noprint" data-wi="${wi}" data-di="${di}">Copy workout</button>`}</td><td class="sl">${esc(l.slot)}</td><td>${esc(l.name)}${l.note ? `<small>${esc(l.note)}</small>` : ''}</td><td class="rx">${rxHtml(l.rx)}</td><td class="eff">${effCell(d.lifts, k)}</td><td class="rx rest">${esc(l.rest || '')}</td></tr>`).join('')).join('')}</tbody></table>`).join('');
+  const cols = wi => colsFor(multi, wi);
+  const logHead = c => `<colgroup><col style="width:5%"><col style="width:21%"><col style="width:16%"><col><col><col><col></colgroup><thead><tr><th></th><th>Lift</th><th>Target</th>${c.map(x => `<th class="${x.unload ? 'ul' : ''}">Week ${x.n}<small><b class="rl">${x.cue}</b>weight × reps</small></th>`).join('')}</tr></thead>`;
+  const logRow = (l, k, list, c, d, w) => `<tr><td class="sl">${esc(l.slot)}</td><td>${esc(l.name)}</td><td>${rxHtml(l.rx)}<small>${list ? effCell(list, k) : esc(l.effort || '')}</small><small>Rest ${esc(l.rest || '')}</small></td>${c.map(x => `<td class="log${x.unload ? ' ul' : ''}">${d ? `<span class="typed" data-k="${esc(logKey(w, d, l.slot, x.n))}">${esc(logGet(w, d, l.slot, x.n))}</span>` : ''}</td>`).join('')}</tr>`;
+  const logs = prog.map((w, wi) => `${multi ? `<p class="wkh">Week ${esc(w.week)}</p>` : ''}<div class="logscroll"><table class="ltable">${logHead(cols(wi))}${
+    w.days.map(d => `<tbody class="lday"><tr class="dh"><td colspan="3">Day ${esc(d.day)} · ${esc(d.label)}</td>${cols(wi).map(x => `<td class="date">Date: <span class="typed" data-k="${esc(logKey(w, d, 'date', x.n))}">${esc(logGet(w, d, 'date', x.n))}</span></td>`).join('')}</tr>${d.lifts.map((l, k) => logRow(l, k, d.lifts, cols(wi), d, w)).join('')}</tbody>`).join('')}</table></div>`).join('');
+  // Filled-in example (lb), showing 3 weeks up and 1 back
+  const EX = [
+    { slot: 'A1', name: 'Barbell Bench Press', rx: '4–5 × 3–5', effort: 'Heavy → 1–2 left', rest: '90–120 sec', log: ['155 × 5, 5, 5, 5, 5', '165 × 5, 5, 4, 4', '165 × 5, 5, 5, 5', '150 × 5, 5, 5'] },
+    { slot: 'B1', name: 'Pull-Up', rx: '3–4 × 5–10', effort: 'Steady → 2–3 left', rest: '90–120 sec', log: ['BW × 7, 7, 6', 'BW × 8, 8, 7, 6', 'BW × 9, 8, 8, 7', 'BW × 7, 6'] },
+    { slot: 'C1', name: 'KB Swing', rx: '2–3 × 12–15', effort: 'Comfortable → 0–1 left', rest: '60–90 sec', log: ['53 × 12, 12, 12', '53 × 14, 13, 13', '53 × 15, 15, 15', '53 × 12'] },
+  ];
+  const example = `<section class="example"><h4>Example day</h4><div class="logscroll"><table class="ltable ex">${logHead(colsFor(false, 0))}<tbody class="lday"><tr class="dh"><td colspan="3">Example day</td>${[0, 1, 2, 3].map((c, i) => `<td class="date">${['Jan 6', 'Jan 13', 'Jan 20', 'Jan 27'][i]}</td>`).join('')}</tr>${
+    EX.map(l => `<tr><td class="sl">${l.slot}</td><td>${l.name}</td><td>${l.rx}<small>${l.effort}</small><small>Rest ${l.rest}</small></td>${l.log.map((x, i) => `<td class="log${i === 3 ? ' ul' : ''}"><span class="hand">${x}</span></td>`).join('')}</tr>`).join('')}</tbody></table></div>
+    <ul class="exnotes"><li><b>Bench, week 1:</b> 5 reps on every set, finishing with 2 left (the easier number), so the optional 5th set was earned. Week 2 added 10 lb.</li><li><b>Bench, week 3:</b> back to 5s on every set, finishing with 1 left. The next log starts heavier.</li><li><b>Pull-up:</b> BW means bodyweight. The load can't change, so reps climb as the finish moves from 3 left toward 2.</li><li><b>KB swing:</b> starts comfortable and ends with 0–1 left, like most high-rep lifts. 15 on every set in week 3. Next log: a heavier bell, or keep the bell and take the 3rd set every week.</li><li><b>Week 4:</b> about 10% lighter, the low set number minus 1, and 4+ reps left. Swings and pull-ups keep the load and drop the set.</li></ul></section>`;
+    const hasSpeed = prog.some(w => w.days.some(d => d.lifts.some(l => /^Speed /.test(l.name))));
+  const logRules = `<div class="logrules">
+    <div><h4>Filling in the log</h4>${multi ? '<p>Week A and Week B alternate, so each has its own table. The columns are week numbers: Week A runs weeks 1, 3, 5 and 7. Week B runs weeks 2, 4, 6 and 8.</p>' : '<p>Each column is one week.</p>'}<p>Write each set as weight × reps, like 60 × 5, 60 × 5, 62.5 × 4.</p><p>Same weight on every set? Write it once: 135 × 5, 5, 4, 4. The example at the bottom shows how.</p><p>Bodyweight moves: write the reps. Timed holds: write the seconds. Each leg or each arm: log one side.</p><p>Use kg or lb the whole way through.</p><p>Rest is listed under each target. Main lifts on their own letter (A1, B1): 90–120 seconds. Everything else: 60–90 seconds.</p><p>Same letter, like C1 and C2: alternate between them, resting between each.</p><p>Need more rest to keep a set strong and clean? Take it.</p></div>
+    <div><h4>Choosing your weights</h4><p>Effort shows two things: how heavy the first reps should feel, and how many good reps to leave in the tank when the set ends. Heavy → 1–2 left means a weight that feels heavy from rep one, stopping with 1–2 reps you could still do.</p><p>Higher-rep lifts start comfortable and get hard by the end. That's the point: the last reps do the work.</p><p>Week 1: finish at the easier number (more reps left). By week 3, finish at the harder number. Week 4: 4+ left on everything.</p><p>Week 1: start lighter than you think. You're finding your weights.</p><p>Sets: 4–5 means 4 sets, plus an optional 5th. Take it only if your last set hit the top of the rep range with that week's reps left.</p><p>Hit the top of the rep range on every set at that week's reps left? Add weight next session. Bodyweight lifts and light bells: the reps climb as reps left drops.</p><p>Add 5–10 lb (2.5–5 kg) each time you move up.</p><p>Can't add weight? Add 1 rep per set, or take 3 seconds to lower each rep.</p>${hasSpeed ? '<p>Speed lifts and jumps: every rep fast. Add a little weight each pair of sets. Stop the set if a rep slows down.</p>' : ''}</div>
+    <div><h4>Every 4th week: unload</h4><p>Build for 3 weeks, then go lighter for 1.${multi ? ' Weeks 4 and 8 are unload weeks. Both fall on Week B.' : " That's the Week 4 column."}</p><p>Unload: same exercises, about 10% less weight, and the low set number minus 1 (4–5 sets becomes 3). Leave 4+ reps on every set. Bodyweight and kettlebell lifts keep the load and drop the set.</p><p>After an unload, start the next block at the weights from your last build week and keep going.</p><p>A stall is the same weight with no added reps for 2 sessions in a row. When that happens, drop the weight about 10% and build back up.</p><p>Finished a full log? Retake the survey with your new numbers, or see the full program below.</p></div>
+  </div>`;
+  const pain = r.notes.some(n => /physical therapist/.test(n));
+  const SWAP_LIFT = { squat: 'Barbell Back Squat', bench: 'Barbell Bench Press', deadlift: 'Barbell Deadlift' };
+  const cap = s => String(s).replace(/(^|[\s-])([a-z])/g, (m, p, c) => p + c.toUpperCase()).replace(/\b(Or|And)\b/g, w => w.toLowerCase());
+  const swapLines = ['squat', 'deadlift', 'bench'].map(l => {
+    const x = r.lifts[l]; if (!x) return '';
+    const why = x.status === 'pain' ? 'you said it causes pain or discomfort' : x.status === 'unsure' ? "you said you're unsure of your technique or haven't done it" : x.status === 'no-bench' ? "you don't have a bench" : '';
+    if (!why) return '';
+    const to = x.status === 'no-bench' ? 'Overhead Press' : cap(x.primary);
+    return `<p>We replaced the <b>${esc(SWAP_LIFT[l])}</b> with ${esc(to)} because ${why}.</p>`;
+  }).filter(Boolean).join('');
+  const swapHtml = swapLines ? `<section class="swaps"><h4>Your swaps</h4>${swapLines}${pain ? '<p class="disclaim">Check with a doctor or physical therapist before training through pain.</p>' : ''}</section>` : '';
+  const rows = [['Demo code', r.demoCode], ['Screens', r.screens], ['Why', r.why], ['Tier route', r.tierRoute], ['Mode', r.mode], ['Speed wave', r.speedWave || '—'], ['Vertical pull', r.verticalPull.primary], ['Notes', r.notes.join(' · ') || '—']];
+  const sessions = r.split === 'fallback' ? 'Each session has 6 movements and takes about 40 minutes.' : 'Each session opens with 2 main lifts, then 4 accessory lifts, and takes about 45–60 minutes.';
+  app.innerHTML = `<div class="result">
+    <p class="help">${st.lead.first ? esc(st.lead.first) + ', here\'s your free training template' : 'Your free training template'}</p>
+    <h1 class="name">${esc(r.clientName)}</h1>
+    <div><span class="tag ink">${esc(r.days)} days a week</span><span class="tag">${esc(r.kit.goal)}</span><span class="tag">${esc(r.tierLabel)}</span></div>
+    <div class="summary"><h3>How to use this template</h3><p>${sessions}</p>${multi ? '<p>Weeks A and B alternate. Run A, then B, then repeat.</p>' : '<p>Run the same week each week. When you hit the top of the rep range on every set, add weight next session.</p>'}<p>Sets × reps are your targets. Effort shows how the first reps should feel and how many good reps to leave at the end of each set. Finish at the easier number in week 1 and the harder number by week 3.</p><p>Rest 90–120 seconds on main lifts with their own letter (A1, B1), and 60–90 seconds on everything else.</p><p>Build for 3 weeks, then take 1 lighter week. The training log shows how.</p><p>Warm up before your first working set: a few minutes of easy movement, then 2–3 lighter sets of your first lift.</p><p>Training from your phone? Open Show exercises, sets &amp; reps, tap Copy workout under a day, paste it into your notes app, and write what you lift under each exercise.</p></div>
+    <div class="progbox">
+    <details class="progwrap" id="prog"><summary>Show exercises, sets &amp; reps</summary>${swapHtml}${table}${keyHtml(prog, false)}<section class="save noprint"><h3>Keep this template</h3>
+      <p>This page is saved on this device. To open it anywhere, copy the link and bookmark it, text it to yourself, or add it to your home screen.</p>
+      <div class="nav" style="margin-top:10px"><button class="go" id="copylink">Copy link to template</button></div>
+      <p class="help" id="savemsg"></p>
+    </section></details><div class="weeks">${weeks}</div></div>
+    <section class="logsheet" id="logsheet"><h3>Training log</h3>${logRules}${logs}${example}${keyHtml(prog, true)}<div class="nav noprint" style="margin-top:0"><button class="back" id="hidelog">Hide log sheet</button></div></section>
+    <section class="printpitch noprint"><h3>Train from paper</h3>
+      <ul>
+        <li>Every session is on the page, in order. Nothing to open or scroll mid-workout.</li>
+        <li>Write each set as you go. Next week, last week's numbers are right there to beat.</li>
+        <li>All 4 weeks print at once, with the rules and a filled-in example.</li>
+        <li>On a computer, pick Save as PDF in the print window to keep a copy.</li>
+      </ul>
+    </section>
+    <div class="nav"><button class="go" id="pdf">Print Training Log</button><button class="back" id="restart">Start over</button></div>
+    <p class="help noprint mobonly">On your phone? Copy workout in Show exercises, sets &amp; reps is the easiest way to log.</p>
+    <section class="offer noprint"><h3>Want the full program?</h3>
+      <p>This template covers your main lifts. The app version adds the parts that make a program complete:</p>
+      <ul><li><b>Warm-ups and primers</b> built for each session, so your first working set is ready to go.</li><li><b>Conditioning and finishers</b> matched to your goal and schedule.</li><li><b>Automatic progression.</b> Your weights and reps adjust week to week from what you log.</li><li><b>Exercise swaps</b> when equipment is busy or something doesn't feel right.</li><li><b>Coaching support</b> from JD when you have questions.</li></ul>
+      <div class="nav" style="margin-top:14px"><a class="go" id="demolink" href="#">Get this as a demo in the app</a></div>
+      <p class="help">Or email JD directly: jd@axioscoaching.com</p>
+    </section>
+    <p class="help noprint" id="pdf-msg"></p>
+    <section class="legal" id="disclaimer"><h3>Training disclaimer</h3>
+      <p>This template is general fitness information. It is not medical advice, and it is not designed for any medical condition or injury.</p>
+      <p>Check with a doctor before starting a new exercise program, especially if you have a health condition or injury, are pregnant, or haven't trained in a while.</p>
+      <p>Exercise carries a risk of injury. By using this template, you acknowledge that risk, accept it, and take responsibility for how you train, including the weights you choose, your technique, your equipment and your training space.</p>
+      <p>Stop any exercise that causes pain, dizziness, shortness of breath or chest discomfort, and get medical help if you need it.</p>
+      <p>Axios Fitness Coaching and its coaches are not liable for any injury, loss or damage that results from using this template.</p>
+    </section>
+    <details id="test"><summary>Test panel (internal, removed at launch)</summary>
+      <dl>${rows.map(([k, v]) => `<dt>${esc(k)}</dt><dd>${esc(v)}</dd>`).join('')}</dl>
+      <p class="help">Sent to Kit form ${esc(KIT.surveyFormId)} (status shows after submit; preview blocks outside requests)</p><pre>${esc(JSON.stringify(st.sent || kitPayload(r), null, 2))}</pre>
+      <p class="help">Answers</p><pre>${esc(JSON.stringify(st.a, null, 2))}</pre>
+    </details></div>`;
+  // save: link in the address, copy button, and a copy on this device
+  const base = HOST_URL || location.href.split('#')[0];
+  const link = base + '#' + tok;
+  try { history.replaceState(null, '', '#' + tok); } catch (e) {}
+  store.set('axios-template', { tok, first: st.lead.first || '' });
+  document.getElementById('copylink').onclick = async () => {
+    const msg = document.getElementById('savemsg');
+    try { await navigator.clipboard.writeText(link); msg.textContent = 'Link copied. Paste it somewhere you\'ll find it.'; }
+    catch (e) { msg.innerHTML = 'Copying is blocked here. Press and hold to copy your link:<br><span class="linktext"></span>'; msg.querySelector('.linktext').textContent = link; }
+  };
+  document.getElementById('demolink').addEventListener('click', () => { if (KIT.appFormId && st.lead && st.lead.email) sendToKit({ ...kitPayload(r), form: KIT.appFormId }, KIT.appFormId); });
+  document.getElementById('demolink').href = 'mailto:jd@axioscoaching.com?subject=' + encodeURIComponent('App demo request: ' + r.clientName) + '&body=' + encodeURIComponent('Hi JD, I would like my training template as a demo in the app.\n\nMy template: ' + link + '\nCode: ' + r.demoCode);
+  // phone logger
+  // drawLogger(prog, multi);  // phone logger archived (JD, Dec 24)
+  app.querySelectorAll('.copyday').forEach(btn => btn.onclick = async () => {
+    const text = dayText(r, prog, +btn.dataset.wi, +btn.dataset.di, multi);
+    const row = btn.closest('tr');
+    row.parentNode.querySelectorAll('tr.copyrow').forEach(x => x.remove());
+    try { await navigator.clipboard.writeText(text); btn.textContent = 'Copied'; setTimeout(() => { btn.textContent = 'Copy workout'; }, 2500); }
+    catch (e) { const tr = document.createElement('tr'); tr.className = 'copyrow'; const td = document.createElement('td'); td.colSpan = 6; const pre = document.createElement('pre'); pre.className = 'copyfall'; pre.textContent = text; td.appendChild(pre); tr.appendChild(td); row.after(tr); btn.textContent = 'Press and hold the text below'; }
+  });
+  document.getElementById('restart').onclick = () => { st = { started: true, a: {}, hist: [], done: false, lead: null, draft: null, sent: null }; try { history.replaceState(null, '', location.pathname + location.search); } catch (e) {} draw(); };
+  document.getElementById('pdf').onclick = () => {
+    const res = app.querySelector('.result'); res.classList.add('printview');
+    document.getElementById('logsheet').scrollIntoView({ behavior: 'smooth', block: 'start' });
+    document.getElementById('pdf-msg').textContent = 'The log sheet below is what prints. Printing is blocked in this preview, so test it on the live site.';
+    try { window.print(); } catch (e) {}
+  };
+  document.getElementById('hidelog').onclick = () => {
+    app.querySelector('.result').classList.remove('printview'); document.getElementById('pdf-msg').textContent = '';
+  };
+}
+
+// ARCHIVED (Dec 24): not shown on the page. Phone logger: pick a day and a week, type what you did. Saved on this device and printed into the log.
+let logSel = { wi: 0, di: 0, ci: 0 };
+function drawLogger(prog, multi) {
+  const body = document.getElementById('loggerbody'); if (!body) return;
+  const w = prog[logSel.wi] || prog[0], d = w.days[logSel.di] || w.days[0], c = colsFor(multi, logSel.wi), x = c[logSel.ci] || c[0];
+  const dayBtns = prog.flatMap((ww, wi) => ww.days.map((dd, di) => `<button class="chip${wi === logSel.wi && di === logSel.di ? ' on' : ''}" data-wi="${wi}" data-di="${di}">${multi ? 'Week ' + esc(ww.week) + ' · ' : ''}Day ${esc(dd.day)}</button>`)).join('');
+  const wkBtns = c.map((cc, ci) => `<button class="chip${ci === logSel.ci ? ' on' : ''}${cc.unload ? ' ul' : ''}" data-ci="${ci}">Week ${cc.n}</button>`).join('');
+  body.innerHTML = `<p class="help">Saved on this device as you type. Clearing your browser data erases it. Your entries print in the training log.</p>
+    <div class="chips">${dayBtns}</div><div class="chips">${wkBtns}</div>
+    <p class="cue"><b>${esc(d.label)} · Week ${x.n}</b> ${esc(x.cue)}</p>
+    <label class="lrow"><span>Date</span><input id="lg-date" value="${esc(logGet(w, d, 'date', x.n))}" placeholder="Jan 6"></label>
+    ${d.lifts.map((l, k) => `<label class="lrow"><span><b>${esc(l.slot)} ${esc(l.name)}</b><small>${esc(l.rx)} · ${esc(l.effort || '')}</small></span><input data-slot="${esc(l.slot)}" value="${esc(logGet(w, d, l.slot, x.n))}" placeholder="${k ? 'weight × reps' : 'e.g. 135 × 5, 5, 4, 4'}" autocomplete="off"></label>`).join('')}`;
+  body.querySelectorAll('[data-di]').forEach(b => b.onclick = () => { logSel = { wi: +b.dataset.wi, di: +b.dataset.di, ci: logSel.ci }; drawLogger(prog, multi); });
+  body.querySelectorAll('[data-ci]').forEach(b => b.onclick = () => { logSel.ci = +b.dataset.ci; drawLogger(prog, multi); });
+  const save = (slot, v) => { const k = logKey(w, d, slot, x.n); LOG[k] = v; store.set(LOGKEY, LOG); document.querySelectorAll('.typed[data-k]').forEach(el => { if (el.dataset.k === k) el.textContent = v; }); };
+  body.querySelector('#lg-date').oninput = e => save('date', e.target.value);
+  body.querySelectorAll('input[data-slot]').forEach(i => i.oninput = () => save(i.dataset.slot, i.value));
+}
+
+document.querySelectorAll('.start').forEach(b => b.onclick = () => { st.started = true; window.scrollTo(0, 0); draw(); });
+const hot = window.claude?.hot;
+hot?.snapshot?.(() => st);
+const boot = d => {
+  const fromLink = /^#t-/.test(location.hash) ? decodeTok(location.hash) : null;
+  if (fromLink) { const saved = store.get('axios-template'); st = { started: true, a: fromLink, hist: [], done: true, lead: { email: '', first: saved && ('#' + saved.tok) === location.hash ? saved.first : '' }, draft: null, sent: null }; draw(); return; }
+  if (d && d.started) { st = d; draw(); return; }
+  const saved = store.get('axios-template');
+  if (saved && decodeTok(saved.tok)) {
+    const el = document.querySelector('.intro .small');
+    if (el) { const b = document.createElement('button'); b.className = 'back'; b.textContent = 'Open your saved template'; b.onclick = () => { st = { started: true, a: decodeTok(saved.tok), hist: [], done: true, lead: { email: '', first: saved.first || '' }, draft: null, sent: null }; draw(); }; el.after(b); }
+  }
+};
+hot?.ready ? hot.ready(boot) : boot(hot?.data);
+}
+</script>
+</body>
+</html>
