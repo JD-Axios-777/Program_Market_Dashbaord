@@ -205,6 +205,7 @@ pre{overflow-x:auto;font-size:12px;background:var(--bg);padding:10px;border-radi
 const R = window.AxiosRules, Q = R.DATA.QUESTIONS;
 // Embedded on axioscoaching.com in an iframe: the page passes its own address as ?host=, so saved links open on the site
 const HOST_URL = (() => { try { return new URLSearchParams(location.search).get('host') || ''; } catch (e) { return ''; } })();
+const SHOW_TEST = (() => { try { return new URLSearchParams(location.search).get('test') === '1'; } catch (e) { return false; } })();
 const PRINT_MODE = (() => { try { return new URLSearchParams(location.search).get('print') === '1'; } catch (e) { return false; } })();
 const EMBEDDED = (() => { try { return window.parent !== window; } catch (e) { return true; } })();
 const toParent = msg => { if (EMBEDDED) try { window.parent.postMessage(msg, '*'); } catch (e) {} };
@@ -476,11 +477,11 @@ function drawResult(app) {
       <p>Stop any exercise that causes pain, dizziness, shortness of breath or chest discomfort, and get medical help if you need it.</p>
       <p>Axios Fitness Coaching and its coaches are not liable for any injury, loss or damage that results from using this template.</p>
     </section>
-    <details id="test"><summary>Test panel (internal, removed at launch)</summary>
+    ${SHOW_TEST ? `<details id="test"><summary>Test panel (internal, removed at launch)</summary>
       <dl>${rows.map(([k, v]) => `<dt>${esc(k)}</dt><dd>${esc(v)}</dd>`).join('')}</dl>
       <p class="help">Sent to Kit form ${esc(KIT.surveyFormId)} (status shows after submit; preview blocks outside requests)</p><pre>${esc(JSON.stringify(st.sent || kitPayload(r), null, 2))}</pre>
       <p class="help">Answers</p><pre>${esc(JSON.stringify(st.a, null, 2))}</pre>
-    </details></div>`;
+    </details>` : ''}</div>`;
   // save: link in the address, copy button, and a copy on this device
   const base = HOST_URL || (location.origin + location.pathname);
   const link = base + '#' + tok;
