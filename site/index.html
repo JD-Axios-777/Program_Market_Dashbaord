@@ -725,7 +725,7 @@ const postUp=m=>{try{if(window.parent!==window)window.parent.postMessage(m,"*")}
 function toTop(){if(EMBED)postUp({axiosLibTop:1});else window.scrollTo(0,0)}
 if(EMBED){const send=()=>postUp({axiosLibHeight:Math.ceil(document.body.getBoundingClientRect().height)});new ResizeObserver(send).observe(document.body);window.addEventListener("load",send);setInterval(send,1500)}
 const DEMO_HREF=(window.DEMO_LINK||"").trim(); /* set in links.js; the demo row only shows once a link is filled in */
-const demoRow=()=>`<div class="free-banner"><div class="t"><span class="pill">Free</span><b>Not sure? Get a free 2-week custom program</b><span class="s">Answer a short survey and get a program built for you.</span></div><a class="btn ghost" href="${esc(DEMO_HREF)}" target="_blank" rel="noopener">Get my free program</a></div>`;
+const demoRow=()=>`<div class="free-banner"><div class="t"><span class="pill">Free</span><b>Not sure? Get a free custom training template</b><span class="s">Answer a short survey and get a program built for you.</span></div><a class="btn ghost" href="${esc(DEMO_HREF)}" target="_top">Get my free template</a></div>`;
 const siteNav=()=>`<header class="site-nav"><a class="logo" href="#"><img src="axios-icon.png" alt="" width="32" height="32">AXIOS</a><nav aria-label="Main"><a href="#go-programs">Programs</a><a href="#go-bundles">Bundles</a><a href="#go-systems">Systems</a><a href="#go-club">Training Club</a></nav>${DEMO_HREF?`<a class="btn red" href="${esc(DEMO_HREF)}" target="_blank" rel="noopener">Get Started</a>`:""}</header>`;
 const sessRange=id=>{const t=(INFO[id]||{}).sessionTimes;if(!t)return "";let lo=1e9,hi=0;Object.values(t).flat().forEach(x=>{const m=/(\d+)\D+(\d+)/.exec(x||"");if(m){lo=Math.min(lo,+m[1]);hi=Math.max(hi,+m[2])}});return hi?`${lo}–${hi}`:""};
 const summaryOf=id=>{if((INFO[id]||{}).tagline)return INFO[id].tagline;const c=((INFO[id]||{}).copy||"").trim();if(!c)return "";const m=/^[^:.]*[:.]/.exec(c);return m?m[0].replace(/:$/,"."):c};
@@ -917,7 +917,7 @@ function renderBundle(b){
   if(!bundleLive(b)){
   app.innerHTML=`${siteNav()}<div class="p-hero"><div class="p-main"><a class="back" href="#go-bundles">← All bundles</a><div class="pills"><span class="pill-d">Program Bundle</span><span class="pill-o">Coming soon</span></div><h1${h1Long(b.name)}>${esc(b.name)}</h1><div class="about">${paras}</div><p class="builtfor"><b>Who it's for:</b> ${esc(b.who)}</p></div>
   <aside class="buycard" aria-label="Bundle status"><span class="pill soon">Coming soon</span><span class="price" style="font-size:2rem">Price to come</span><dl><div><dt>Programs</dt><dd>Being finalized</dd></div><div><dt>Run order</dt><dd>Listed at launch</dd></div></dl><span class="buy nolink" title="Coming soon">Coming soon</span></aside></div>
-  <div class="pending"><b>What's inside:</b> the programs in this bundle are being finalized and will be listed here with the run order and price.${DEMO_HREF?` Want something now? <a href="${esc(DEMO_HREF)}" target="_blank" rel="noopener">Get a free 2-week custom program</a>.`:""}</div>${upgradeBox()}`;
+  <div class="pending"><b>What's inside:</b> the programs in this bundle are being finalized and will be listed here with the run order and price.${DEMO_HREF?` Want something now? <a href="${esc(DEMO_HREF)}" target="_top">Get a free custom training template</a>.`:""}</div>${upgradeBox()}`;
   toTop(); return;
   }
   const ps=b.programs.map(i=>PROGRAMS.find(p=>p[1]===i)).filter(Boolean);
