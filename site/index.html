@@ -689,11 +689,20 @@ function parseQuery(q){
   t=t.replace(/\b(\d|one|two|three|four|five|six|seven)\s*(?:x|-?\s*days?|times)(?:\s*(?:a|per|\/)\s*w(?:ee)?k)?\b/g,(m,n)=>{out.days.add(NUMW[n]||+n);return " "});
   for(const [k,v,re] of TERMS){const g=new RegExp(re.source,"g");if(g.test(t)){[].concat(v).forEach(x=>out[k].add(x));t=t.replace(new RegExp(re.source,"g")," ")}}
   out.unknown=t.split(/\s+/).filter(w=>w&&!STOP.has(w)&&!/^\d+$/.test(w));
+  /* Program names: words left over after goals/equipment/days are read as part of a program title (ULTIMA, HTK, 1KB VAGABOND). */
+  out.names=null;
+  if(out.unknown.length){const nrm=x=>x.toLowerCase().replace(/[^a-z0-9]/g,"");const toks=out.unknown.map(nrm).filter(Boolean);
+    const hits=PROGRAMS.filter(p=>toks.every(k=>nrm(p[0]).includes(k)));
+    const nums=(q.match(/\b\d+\b/g)||[]);
+    const exact=nums.length?hits.filter(p=>nums.every(n=>new RegExp("\\b"+n+"\\b").test(p[0]))):[];
+    const use=exact.length?exact:hits;
+    if(use.length){out.names=new Set(use.map(p=>p[1]));out.unknown=[]}}
   return out;
 }
 let parsed=parseQuery("");
 const fitsQuery=p=>{const id=p[1];
-  if(parsed.days.size&&!parsed.days.has(p[3]))return false;
+  if(parsed.names&&!parsed.names.has(id))return false;
+  if(parsed.days.size&&p[3]>Math.max(...parsed.days))return false;
   if(parsed.level.size&&!parsed.level.has(levelOf(id)))return false;
   if(parsed.goal.size&&!(GOALS[id]&&[...parsed.goal].every(x=>GOALS[id].includes(x))))return false;
   if(parsed.equip.size&&!(EQUIP[id]&&[...parsed.equip].every(x=>EQUIP[id][0].includes(x))))return false;
@@ -709,7 +718,12 @@ let levels=new Set(),levelOpen=false;
 try{const v=JSON.parse(localStorage.getItem("tc-level")||"null");if(v){levels=new Set(v.levels.filter(x=>LEVEL_LIST.includes(x)));levelOpen=!!v.open}}catch(e){}
 const saveLevel=()=>{try{localStorage.setItem("tc-level",JSON.stringify({levels:[...levels],open:levelOpen}))}catch(e){}};
 const fitsLevel=id=>true; /* level is now shown as shelves, not a filter */
-const fitsEquip=id=>!have.size||(EQUIP[id]&&[...have].every(x=>EQUIP[id][0].includes(x)));
+/* Equipment = what the person has. A program fits when they have its core gear; occasional extras can be swapped and show as "+ also uses". */
+const EXTRA_EQ=new Set(["Glute-Ham Developer","Landmine","Trap bar","Med ball","Band","Dip Bar","Incline Bench"]);
+const coreEq=(id,h)=>(EQUIP[id]?EQUIP[id][0]:[]).filter(e=>!EXTRA_EQ.has(e)||(e==="Incline Bench"&&!h.has("Bench")));
+const fitsHave=(id,h)=>!h.size||(!!EQUIP[id]&&coreEq(id,h).every(e=>h.has(e)));
+const alsoUses=id=>EQUIP[id]?[...EQUIP[id][0].filter(e=>!have.has(e)&&!coreEq(id,have).includes(e)),...EQUIP[id][1]]:[];
+const fitsEquip=id=>fitsHave(id,have);
 const RAWD=window.RAW||{}, built={};
 const hasDetail=id=>!!(DETAILS[id]||RAWD[id]);
 function getDetail(id){if(DETAILS[id])return DETAILS[id];if(!RAWD[id]||!window.buildProgram)return null;try{return built[id]||(built[id]=window.buildProgram(RAWD[id]))}catch(e){console.error(e);return null}}
@@ -770,14 +784,14 @@ function renderList(){
     <h1>Program Library</h1>
     <p class="lede">Premium fitness programs designed for the holistic development of strength, size, and work capacity.</p>
     <form class="search" id="search" role="search">
-      <input id="q" type="search" placeholder="What do you want to train?" aria-label="What do you want to train? Describe goals, equipment or days per week" value="${esc(query)}">
+      <input id="q" type="search" placeholder="What do you want to train? Or a program name" aria-label="What do you want to train? Describe goals, equipment or days per week, or type a program name" value="${esc(query)}">
       <button class="btn ink" type="submit">Find a program</button>
     </form>
   </section>
   <div class="filters">
     <div class="chips" role="group" aria-label="Days per week">
       <button class="chip" data-d="all" aria-pressed="${daysFilter==="all"}">All</button>
-      ${dayOpts.map(d=>`<button class="chip" data-d="${d}" aria-pressed="${daysFilter==String(d)}">${d} days</button>`).join("")}
+      ${dayOpts.filter(d=>d<Math.max(...dayOpts)).map(d=>`<button class="chip" data-d="${d}" aria-pressed="${daysFilter==String(d)}" title="Programs with ${d} or fewer training days a week">Up to ${d} days</button>`).join("")}
     </div>
     <div class="understood" id="understood" aria-live="polite"></div>
   <details class="equip" id="goal"${goalOpen?" open":""}>
@@ -791,9 +805,9 @@ function renderList(){
   <details class="equip" id="equip"${equipOpen?" open":""}>
     <summary>Equipment <span class="sel" id="equip-sel"></span><button class="clear-link" id="equip-clear" type="button" hidden>Clear</button></summary>
     <div class="equip-body">
-      <p>Select equipment to see programs that use all of it. Programs may use other equipment too.</p>
-      <div class="chips" role="group" aria-label="Equipment the program uses">${EQUIP_LIST.map(e=>`<button class="chip" data-eq="${esc(e)}" aria-pressed="${have.has(e)}">${esc(e)}</button>`).join("")}</div>
-      <div class="equip-actions"><button type="button" id="equip-all">Select all</button><button type="button" id="equip-none">Clear</button></div>
+      <p>Select the equipment you have. You'll see programs you can run with it. Anything marked "+" is used now and then and is easy to swap.</p>
+      <div class="chips" role="group" aria-label="Equipment you have">${EQUIP_LIST.map(e=>`<button class="chip" data-eq="${esc(e)}" aria-pressed="${have.has(e)}">${esc(e)}</button>`).join("")}</div>
+      <div class="equip-actions"><button type="button" id="equip-all">I have it all</button><button type="button" id="equip-none">Clear</button></div>
     </div>
   </details>
   </div>
@@ -820,19 +834,18 @@ function renderList(){
 }
 /* Empty results: never a dead end. Offer one-step relaxations, the closest programs, and the free template. */
 function misses(p){const id=p[1],m=[];
-  if(daysFilter!=="all"&&String(p[3])!==daysFilter)m.push(p[3]+" days a week");
+  if(daysFilter!=="all"&&p[3]>+daysFilter)m.push(p[3]+" days a week");
   const mg=[...goals].filter(g=>!(GOALS[id]||[]).includes(g)); if(mg.length)m.push("not built for "+mg.join(", "));
-  const me=[...have].filter(e=>!(EQUIP[id]&&EQUIP[id][0].includes(e))); if(me.length)m.push("doesn't use "+me.join(", "));
+  const me=have.size?coreEq(id,have).filter(e=>!have.has(e)):[]; if(me.length)m.push("needs "+me.join(", "));
   if(query.trim()&&!fitsQuery(p))m.push("not a match for your search");
   return m}
 function relaxOptions(){const base={d:daysFilter,g:[...goals],e:[...have],q:!!query.trim()};
-  const n=o=>PROGRAMS.filter(p=>(!o.q||fitsQuery(p))&&(o.d==="all"||String(p[3])===o.d)&&(!o.e.length||(EQUIP[p[1]]&&o.e.every(x=>EQUIP[p[1]][0].includes(x))))&&(!o.g.length||(GOALS[p[1]]&&o.g.every(x=>GOALS[p[1]].includes(x))))).length;
+  const n=o=>PROGRAMS.filter(p=>(!o.q||fitsQuery(p))&&(o.d==="all"||p[3]<=+o.d)&&fitsHave(p[1],new Set(o.e))&&(!o.g.length||(GOALS[p[1]]&&o.g.every(x=>GOALS[p[1]].includes(x))))).length;
   const opts=[];
   if(base.d!=="all")opts.push({k:"days",label:"Any number of days",n:n({...base,d:"all"})});
   base.g.forEach(g=>opts.push({k:"goal:"+g,label:"Without "+g,n:n({...base,g:base.g.filter(x=>x!==g)})}));
-  base.e.forEach(e=>opts.push({k:"eq:"+e,label:"Without "+e,n:n({...base,e:base.e.filter(x=>x!==e)})}));
   if(base.g.length>1)opts.push({k:"goals",label:"Any goal",n:n({...base,g:[]})});
-  if(base.e.length>1)opts.push({k:"equip",label:"Clear equipment",n:n({...base,e:[]})});
+  if(base.e.length)opts.push({k:"equip",label:"Any equipment",n:n({...base,e:[]})});
   if(base.q)opts.push({k:"query",label:"Clear the search",n:n({...base,q:false})});
   return opts.filter(o=>o.n>0).sort((a,b)=>b.n-a.n).slice(0,4)}
 function emptyHtml(row){
@@ -851,11 +864,11 @@ function wireRelax(){document.querySelectorAll("#list [data-relax]").forEach(b=>
   else if(k.startsWith("eq:")){have.delete(k.slice(3));document.querySelectorAll(".chip[data-eq]").forEach(x=>x.setAttribute("aria-pressed",have.has(x.dataset.eq)));saveEquip()}
   fill();const t=document.getElementById("panel-programs");if(t)t.scrollIntoView({behavior:"smooth",block:"nearest"})}))}
 function fill(){
-  const rows=PROGRAMS.filter(p=>fitsQuery(p)&&(daysFilter==="all"||String(p[3])===daysFilter)&&fitsEquip(p[1])&&fitsGoal(p[1])&&fitsLevel(p[1]));
+  const rows=PROGRAMS.filter(p=>fitsQuery(p)&&(daysFilter==="all"||p[3]<=+daysFilter)&&fitsEquip(p[1])&&fitsGoal(p[1])&&fitsLevel(p[1]));
   const unmapped=PROGRAMS.filter(p=>!EQUIP[p[1]]).length;
   document.getElementById("count").textContent=`${rows.length} of ${PROGRAMS.length} programs · ${PROGRAMS.filter(p=>hasDetail(p[1])).length} with full details`+((have.size||goals.size||parsed.goal.size||parsed.equip.size)&&unmapped?` · ${unmapped} hidden until their movements are mapped`:"");
   const u=document.getElementById("understood");
-  const bits=[...[...parsed.goal].map(x=>["Goal",x]),...[...parsed.equip].map(x=>["Uses",x]),...[...parsed.level].map(x=>["Level",x]),...[...parsed.days].sort().map(x=>["Days",x+" days/wk"])];
+  const bits=[...(parsed.names?PROGRAMS.filter(p=>parsed.names.has(p[1])).map(p=>["Program",p[0]]):[]),...[...parsed.goal].map(x=>["Goal",x]),...[...parsed.equip].map(x=>["Uses",x]),...[...parsed.level].map(x=>["Level",x]),...[...parsed.days].sort().map(x=>["Days","up to "+x+" days/wk"])];
   u.innerHTML=query.trim()?(bits.length?`<span class="lbl">Matching</span>${bits.map(([k,v])=>`<span class="tag"><span class="k">${k}</span> ${esc(v)}</span>`).join("")}`:`<span class="lbl">Try</span><span class="hint">a goal, equipment or days, e.g. “fat loss with kettlebells, 4 days”</span>`)+(parsed.unknown.length&&bits.length?`<span class="hint">Ignored: ${esc(parsed.unknown.join(", "))}</span>`:""):"";
   document.getElementById("goal-sel").textContent=goals.size?`· ${goals.size} selected`:"";
   document.getElementById("goal-clear").hidden=!goals.size;
@@ -863,7 +876,7 @@ function fill(){
   document.getElementById("equip-sel").textContent=have.size?`· ${have.size} selected`:"";
   document.getElementById("equip-clear").hidden=!have.size;
   const filtering=!!(query.trim()||have.size||goals.size||levels.size||daysFilter!=="all");
-  const row=p=>{const id=p[1],bi=blockInfo(p),rg=sessRange(id),sm=summaryOf(id),i=INFO[id]||{};return `<div class="row"><a class="main" href="#${id}"><div class="name">${esc(p[0])}</div>${sm?`<p class="sum">${esc(sm)}</p>`:""}<div class="meta"><span class="tag">${p[2]} weeks</span><span class="tag">${p[3]} days/wk</span>${rg?`<span class="tag">${rg} min</span>`:""}${bi.seq?`<span class="tag seq" title="${esc(bi.legend)}">${esc(bi.seq)}</span>`:""}${i.rated?`<span class="tag rated">★ Highly Rated</span>`:""}${have.size&&EQUIP[id]?EQUIP[id][1].map(o=>`<span class="tag also">+ ${esc(o)}</span>`).join(""):""}</div></a><div class="acts"><a class="see" href="#${id}" tabindex="-1">See details</a>${buyBtn(id,"buy-sm",window.PROGRAM_PRICE||"$50")}</div></div>`};
+  const row=p=>{const id=p[1],bi=blockInfo(p),rg=sessRange(id),sm=summaryOf(id),i=INFO[id]||{};return `<div class="row"><a class="main" href="#${id}"><div class="name">${esc(p[0])}</div>${sm?`<p class="sum">${esc(sm)}</p>`:""}<div class="meta"><span class="tag">${p[2]} weeks</span><span class="tag">${p[3]} days/wk</span>${rg?`<span class="tag">${rg} min</span>`:""}${bi.seq?`<span class="tag seq" title="${esc(bi.legend)}">${esc(bi.seq)}</span>`:""}${i.rated?`<span class="tag rated">★ Highly Rated</span>`:""}${have.size&&EQUIP[id]?alsoUses(id).map(o=>`<span class="tag also" title="Used occasionally; swaps are easy">+ ${esc(o)}</span>`).join(""):""}</div></a><div class="acts"><a class="see" href="#${id}" tabindex="-1">See details</a>${buyBtn(id,"buy-sm",window.PROGRAM_PRICE||"$50")}</div></div>`};
   const cnt=l=>rows.filter(p=>shelfOf(p)===l).length;
   const tiles=SHELVES.map(([l,d],k)=>{const on=!filtering&&activeLevel===l,n=cnt(l);return `<button type="button" class="tile" data-lvl="${l}" aria-expanded="${on}" aria-controls="panel-programs"><span class="num">0${k+1}</span><span class="ttl">${l}</span><span class="dsc">${esc(d)}</span><span class="foot2"><span>${n} program${n===1?"":"s"}</span><span class="pm" aria-hidden="true">${on?"−":"+"}</span></span></button>`}).join("");
   let panel="";
