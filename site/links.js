@@ -58,4 +58,4 @@ window.DEMO_LINK = "https://www.axioscoaching.com/free-template";
 window.UPGRADE_LINK = "https://axios-remote-fitness-coaching.kit.com/products/custom-program-accountabil";
 
 /* Training Club intake survey: the button in the "Join the Axios Training Club" section at the bottom of the main page. */
-window.CLUB_LINK = "https://axioscoaching.outgrow.us/axioscoaching-24";
+window.CLUB_LINK = "https://www.axioscoaching.com/intake";
