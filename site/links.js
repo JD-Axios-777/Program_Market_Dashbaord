@@ -29,6 +29,7 @@ window.PROGRAM_LINKS = {
   "ground-based-calisthenics-mobility": "https://axios-remote-fitness-coaching.kit.com/products/ground-based-calisthenics-mobility",
   "gym-based-functional-strength": "https://axios-remote-fitness-coaching.kit.com/products/gym-based-functional-strength",
   "halcyon-phase-1": "https://axios-remote-fitness-coaching.kit.com/products/halcyon-phase-1",
+  "helios-phase-1": "",
   "htk-phase-1": "https://axios-remote-fitness-coaching.kit.com/products/htk-phase-1",
   "htk-phase-2": "https://axios-remote-fitness-coaching.kit.com/products/htk-phase-2",
   "htk-phase-3": "https://axios-remote-fitness-coaching.kit.com/products/htk-phase-3",
