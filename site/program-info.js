@@ -284,6 +284,16 @@ Weeks 1–3 build a hypertrophy base and weeks 4–6 move into strength capacity
 
 Weeks 1–3 are hypertrophy, weeks 4–6 move to strength capacity, and week 7 is an unload week to recover before what comes next.` },
 
+  "helios-phase-1": { level: "Intermediate", rated: false,
+    tagline: "Four lifting days, each finished with short intervals, plus two easy cardio days.",
+    builtFor: "Built for lifters who know the main lifts and want muscle, strength and conditioning in the same week. This program builds strength on the close-grip bench press, trap bar deadlift and split squat, with some cardio on all six training days.",
+    primaryGoals: ["Muscle Gain", "Strength", "Aerobic Endurance"],
+    sessionTimes: {"All weeks": ["40–50", "40–50", "30–40", "40–50", "40–50", "60–70"]},
+    copy:
+`A six-day program: two push/pull days, two legs/core days and two easy cardio days. Each lifting day opens with one main lift (close-grip bench press, split squat, pull-up or trap bar deadlift), moves through accessory and core work, then ends with a short block of intervals.
+
+Weeks 1–3 build muscle with moderate loads and higher reps (hypertrophy). Weeks 4–6 use heavier loads for fewer reps (strength capacity). By Week 6, the bench press, split squat and trap bar deadlift reach 80% of your one-rep max. The two easy cardio days are one 30-minute session and one 60-minute session.` },
+
   "htk-phase-1": { level: "Beginner", rated: false,
     tagline: "Lifting, metabolic circuits and cardio, rotating through muscle, strength and power weeks.",
     builtFor: "Built for newer trainees who want a hybrid of lifting and hard conditioning. This program rotates muscle, strength and power focus while circuits and cardio build fitness and help with fat loss.",
